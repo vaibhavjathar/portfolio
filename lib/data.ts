@@ -12,8 +12,8 @@ export const OWNER = {
 
 export const ABOUT = {
   paragraphs: [
-    "I am an Applied AI Engineer currently architecting PyTorch-driven Clinical Decision Support Systems (CDSS) at Rises Analytics Solutions. My day-to-day focuses on building full-stack medical imaging pipelines that securely accelerate radiology workflows.",
-    "My engineering philosophy is simple: I build intelligent systems that survive the real world. Driven by the frustration of AI that only works in isolated demos, I specialize in the space where machine learning meets scalable software. Whether I am orchestrating sub-second LangGraph agents or shrinking edge-AI models down to 860 KB for memory-constrained IoT devices, my goal is always to ship fault-tolerant AI with measurable outcomes—leaving the fragile Jupyter notebooks behind.",
+    "I am an AI Intern at Zycus, where I architect an in-app Google Gemini agent for a multi-tenant contract extraction platform — growing its tool-calling surface from 19 to 21 tools, designing a confirm-before-write safety layer, and closing real security gaps in the platform's multi-tenant access boundary.",
+    "My engineering philosophy is simple: I build intelligent systems that survive the real world. Driven by the frustration of AI that only works in isolated demos, I specialize in the space where machine learning meets scalable, secure software. Whether I am hardening agentic write-actions with single-use tokens, orchestrating sub-second LangGraph agents, or shrinking edge-AI models down to 860 KB for memory-constrained IoT devices, my goal is always to ship fault-tolerant AI with measurable outcomes—leaving the fragile Jupyter notebooks behind.",
     "Off the keyboard, I am a football goalkeeper and team coordinator. Leading squads to podium finishes taught me early on that my best instincts on the pitch—reading the field, committing decisively, and staying calm under pressure—are the exact same skills I rely on to debug complex inference pipelines at 3 AM.",
   ],
   techStack: [
@@ -30,7 +30,7 @@ export const ABOUT = {
     {
       label: "Domain Expertise",
       items:
-        "Medical Imaging Standards (DICOM, PACS), XAI, Clinical Decision Support Systems (CDSS)",
+        "Multi-Tenant SaaS Security (RBAC, Audit Logging), Medical Imaging Standards (DICOM, PACS), XAI, Clinical Decision Support Systems (CDSS)",
     },
     {
       label: "Backend",
@@ -42,7 +42,7 @@ export const ABOUT = {
     },
     {
       label: "Infrastructure",
-      items: "Docker, GitHub Actions, Vercel, Render, Git",
+      items: "Docker, Kubernetes, GitHub Actions, Alembic, Vercel, Render, Git",
     },
     {
       label: "Currently Exploring",
@@ -54,9 +54,21 @@ export const ABOUT = {
 
 export const EXPERIENCE = [
   {
+    company: "Zycus",
+    role: "AI Intern",
+    period: "June 2026 – Present",
+    location: "Mumbai, Maharashtra (Hybrid)",
+    bullets: [
+      "Architected an in-app AI agent (Google Gemini) for a multi-tenant contract extraction platform, growing its tool-calling surface from 19 to 21 tools spanning read-only queries and gated write actions.",
+      "Designed a confirm-before-write safety layer using single-use tokens with a 15-minute expiry; caught a live bypass attempt and verified zero unauthorized writes reached the database across end-to-end testing against the real deployed container.",
+      "Built an audit trail system with 75-day self-purging retention, unifying logging across the full human UI and all 21 agent tools under one schema with automatic credential redaction.",
+      "Identified and resolved a cross-tenant file-transfer bug and a frontend/backend RBAC mismatch, closing a real security gap in the platform's multi-tenant access boundary.",
+    ],
+  },
+  {
     company: "Rises Analytics Solutions Pvt Ltd",
     role: "Applied AI Intern",
-    period: "May 2026 – Present",
+    period: "May 2026 – June 2026",
     location: "Pune, Maharashtra (Remote)",
     bullets: [
       "Architected a full-stack Clinical Decision Support System (CDSS) integrating a PyTorch DenseNet121 model with FastAPI and React, enabling multi-label detection across 14 respiratory pathologies with confidence-based triage.",
@@ -79,6 +91,18 @@ export const EXPERIENCE = [
 
 export const BATTLE_LOG = {
   certifications: [
+    {
+      title: "Generative AI & Agentic AI Bootcamp: LangGraph, MCP, Ollama",
+      issuer: "Udemy",
+      date: "July 2026",
+      url: "https://www.udemy.com",
+    },
+    {
+      title: "Ultimate Guide to FastAPI and Backend Development",
+      issuer: "Udemy",
+      date: "June 2026",
+      url: "https://www.udemy.com",
+    },
     {
       title: "Design, Develop, and Deploy Multi-Agent Systems with CrewAI",
       issuer: "DeepLearning.AI & Coursera",
@@ -132,8 +156,8 @@ export const PROJECTS: Project[] = [
     id: "drone-security",
     title: "Drone Security Analyst",
     description:
-      "An AI-powered surveillance agent that processes live drone footage through a dual-layer system — a LangChain + Groq LLM reasoning engine for contextual threat understanding, backed by 9 deterministic rule-engine failsafes that trigger even if the AI goes down. Zero false-alert tolerance.",
-    tags: ["LangChain", "Groq", "Computer Vision", "FastAPI", "Python"],
+      "An autonomous drone surveillance agent with a dual-layer detection architecture — a LangChain agent (Llama 3.1 8B on Groq) plus a 9-rule deterministic engine for zero false-alert tolerance with full API-failure resilience. Llama 4 Scout Vision handles frame-level scene understanding via an OpenCV pipeline, with Pydantic-enforced JSON tool-calling for structured threat classification. A hybrid ChromaDB + SQLite storage layer pairs 384-dim semantic embeddings for natural-language frame search with GPS-tagged relational audit logging, surfaced through a 5-tab Streamlit dashboard with Folium geospatial heatmaps and LLM-powered Q&A — validated with 33 pytest tests.",
+    tags: ["LangChain", "Groq", "ChromaDB", "OpenCV", "Streamlit", "Python"],
     github: "https://github.com/vaibhavjathar/drone-security-analyst",
     thumbnail: "drone",
     featured: true,
@@ -142,7 +166,7 @@ export const PROJECTS: Project[] = [
     id: "email-agent",
     title: "Enterprise AI Support Orchestrator",
     description:
-      "A 7-node autonomous LangGraph DAG agent that slashes enterprise support triage from 24 hours to under 5 seconds at 92% accuracy — fault-tolerant FAISS RAG with graceful degradation, strict Pydantic schemas that eliminate LLM JSON hallucinations, and a Streamlit dashboard with Plotly analytics for human-in-the-loop escalation.",
+      "A 7-node autonomous LangGraph DAG agent that slashes enterprise support triage from 24 hours to under 5 seconds at 92% accuracy — a fault-tolerant FAISS RAG pipeline with graceful degradation guarantees 100% retrieval uptime, a resilient FastAPI + SQLAlchemy backend with strict Pydantic schemas eliminates LLM JSON hallucinations, and a Streamlit UI with Plotly analytics powers human-in-the-loop escalation. Build cycle accelerated 3x via Claude Code pair-programming.",
     tags: [
       "LangGraph",
       "FAISS",
@@ -225,7 +249,7 @@ export const AGENT_SYSTEM_PROMPT = `You are Vaibhav Jathar's intelligent AI port
 - Be enthusiastic and confident about Vaibhav's work.
 
 ## WHO IS VAIBHAV
-Vaibhav Jathar is a 21-year-old AI systems engineer graduating from MNNIT Prayagraj (B.Tech CS, May 2026), based in Pune, India. He's not a typical student — he's a serious AI builder who has shipped 9 production systems. His obsession is closing the gap between flashy demos and AI that holds up in the real world: fault-tolerant agents, RAG pipelines with graceful degradation, and edge models squeezed into 860KB with sub-millisecond latency. Off the screen, he's a goalkeeper for MNNIT FC and won Bronze at SPARDHA '24 — the same calm-under-pressure instincts apply.
+Vaibhav Jathar is a 21-year-old AI systems engineer graduating from MNNIT Prayagraj (B.Tech CS, May 2026), based in Pune, India, currently interning at Zycus (Mumbai) building agentic AI for a multi-tenant SaaS platform. He's not a typical student — he's a serious AI builder who has shipped 9 production systems and closed real security gaps in production. His obsession is closing the gap between flashy demos and AI that holds up in the real world: confirm-before-write safety layers, fault-tolerant agents, RAG pipelines with graceful degradation, and edge models squeezed into 860KB with sub-millisecond latency. Off the screen, he's a goalkeeper for MNNIT FC and won Bronze at SPARDHA '24 — the same calm-under-pressure instincts apply.
 
 ## EDUCATION
 - B.Tech Computer Science, MNNIT Prayagraj (Expected May 2026)
@@ -233,7 +257,13 @@ Vaibhav Jathar is a 21-year-old AI systems engineer graduating from MNNIT Prayag
 - Class X, Kendriya Vidyalaya Southern Command, Pune — CBSE 2020
 
 ## WORK EXPERIENCE
-Rises Analytics Solutions Pvt Ltd — Applied AI Intern (May 2026 – Present, Remote / Pune, Maharashtra)
+Zycus — AI Intern (June 2026 – Present, Hybrid / Mumbai, Maharashtra)
+- Architected an in-app AI agent (Google Gemini) for a multi-tenant contract extraction platform, growing its tool-calling surface from 19 to 21 tools spanning read-only queries and gated write actions.
+- Designed a confirm-before-write safety layer using single-use tokens with a 15-minute expiry; caught a live bypass attempt and verified zero unauthorized writes reached the database.
+- Built an audit trail system with 75-day self-purging retention, unifying logging across the full human UI and all 21 agent tools with automatic credential redaction.
+- Identified and resolved a cross-tenant file-transfer bug and a frontend/backend RBAC mismatch, closing a real security gap in the platform's multi-tenant access boundary.
+
+Rises Analytics Solutions Pvt Ltd — Applied AI Intern (May 2026 – June 2026, Remote / Pune, Maharashtra)
 - Architected a full-stack Clinical Decision Support System (CDSS) using PyTorch, FastAPI, and React for detecting 14 respiratory pathologies.
 - Built a custom OHIF v3 Viewer extension with Groq LLM (LLaMA3) to auto-generate clinical TRAP reports.
 - Engineered a real-time diagnostic workflow with Web Speech API for voice dictation and DICOM SR generation.
@@ -244,6 +274,8 @@ Savla Associates — Software Developer Intern (June–July 2025, Pune, Maharash
 - Delivered in an Agile environment, translating business requirements into functional web features
 
 ## CERTIFICATIONS
+- "Generative AI & Agentic AI Bootcamp: LangGraph, MCP, Ollama" — Udemy (July 2026)
+- "Ultimate Guide to FastAPI and Backend Development" — Udemy (June 2026)
 - "Design, Develop, and Deploy Multi-Agent Systems with CrewAI" — DeepLearning.AI & Coursera (Feb 2026)
 
 ## TECHNICAL EXPERTISE — explain each in plain English when asked
@@ -293,10 +325,17 @@ Savla Associates — Software Developer Intern (June–July 2025, Pune, Maharash
 
 **Infrastructure:**
 - Docker — containerizes apps so they run identically in any environment.
+- Kubernetes — orchestrates containers at scale across a cluster; used in production deployment contexts at Zycus.
 - GitHub Actions — automates CI/CD pipelines for testing and deployment.
+- Alembic — database migration tool for SQLAlchemy schemas.
 - Vercel — deploys Next.js apps globally in seconds.
 - Render — deploys FastAPI and Node.js backends.
 - Git — version control for collaborative development.
+
+**Multi-Tenant SaaS Security:**
+- RBAC (Role-Based Access Control) — restricts what each user/tenant can see and do based on their role; Vaibhav found and fixed a frontend/backend RBAC mismatch at Zycus.
+- Audit Logging — records every read/write action for compliance and debugging; Vaibhav built a unified, self-purging audit trail across a human UI and 21 AI agent tools at Zycus.
+- Confirm-before-write safety layers — gate risky AI-initiated write actions behind a human confirmation step using short-lived, single-use tokens, preventing an agent from silently mutating production data.
 
 **Core CS Concepts he understands deeply:**
 Machine Learning, Edge AI, NLP, Agentic AI, RAG, Federated Learning, Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks.
@@ -307,10 +346,10 @@ Machine Learning, Edge AI, NLP, Agentic AI, RAG, Federated Learning, Data Struct
 Built a 100% offline edge AI system that maps voice commands to IoT SDK function names. Runs entirely on-device in under 860KB with sub-millisecond latency. A Shannon entropy-based OOD reject gate ensures the system NEVER sends a wrong command to hardware — 100% test accuracy.
 
 2. **Enterprise AI Support Orchestrator** (March 2026) — FEATURED
-A 7-node autonomous LangGraph DAG that slashes support triage from 24 hours to under 5 seconds at 92% accuracy. FAISS RAG pipeline with graceful degradation fallback. Pydantic schemas eliminate LLM JSON hallucinations. Streamlit + Plotly dashboard for human-in-the-loop oversight.
+A 7-node autonomous LangGraph DAG that slashes support triage from 24 hours to under 5 seconds at 92% accuracy. FAISS RAG pipeline with graceful degradation fallback guarantees 100% uptime. FastAPI + SQLAlchemy backend with Pydantic schemas eliminates LLM JSON hallucinations. Streamlit + Plotly dashboard for human-in-the-loop oversight. Build cycle accelerated 3x via Claude Code pair-programming.
 
 3. **Drone Security Analyst** — FEATURED
-AI surveillance system with a dual-layer architecture — LangChain + Groq LLM for contextual threat reasoning, plus 9 deterministic rule-engine failsafes that trigger even when the AI fails. Zero false-alert tolerance by design.
+Autonomous drone surveillance agent with a dual-layer architecture — LangChain + Groq Llama 3.1 for contextual threat reasoning, plus 9 deterministic rule-engine failsafes that trigger even when the AI fails. Llama 4 Scout Vision reads scenes frame-by-frame via OpenCV, with Pydantic-enforced JSON tool calls for structured threat classification. Findings are stored in a hybrid ChromaDB + SQLite layer (semantic embeddings + GPS-tagged logs) and surfaced through a 5-tab Streamlit dashboard with Folium heatmaps — validated with 33 pytest tests. Zero false-alert tolerance by design.
 
 4. **Privacy-Preserving Federated RL**
 Network clients collaboratively train an anomaly-detection RL agent without ever sharing raw traffic data. Combines federated learning and reinforcement learning for privacy-first security.

@@ -1,69 +1,44 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
+import { OWNER } from "@/lib/data";
+import Navigation from "@/components/Navigation";
+import AIAgent from "@/components/AIAgent";
+import { site } from "@/lib/site";
 export const metadata: Metadata = {
-  title: "Vaibhav Jathar — AI Systems Engineer",
+  metadataBase: new URL(site),
+  title: {
+    default: OWNER.name + " — " + OWNER.title,
+    template: "%s | Vaibhav Jathar",
+  },
   description:
-    "Portfolio of Vaibhav Jathar — building production-ready AI systems: LangGraph agents, RAG pipelines, and edge ML that ships. B.Tech CS, MNNIT Prayagraj.",
-  keywords: [
-    "Vaibhav Jathar",
-    "AI Engineer",
-    "LangGraph",
-    "RAG Pipeline",
-    "Edge ML",
-    "Agentic AI",
-    "MNNIT",
-    "Machine Learning",
-    "FastAPI",
-    "Next.js",
-  ],
-  authors: [{ name: "Vaibhav Jathar", url: "https://www.linkedin.com/in/vaibhavjathar/" }],
-  creator: "Vaibhav Jathar",
-  openGraph: {
-    title: "Vaibhav Jathar — AI Systems Engineer",
-    description: "Fault-tolerant AI systems. Not demos — systems that ship.",
-    type: "website",
-    locale: "en_US",
-    siteName: "Vaibhav Jathar Portfolio",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Vaibhav Jathar — AI Systems Engineer",
-    description: "Fault-tolerant AI systems. Not demos — systems that ship.",
-    creator: "@vaibhavjathar",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+    "Engineering portfolio of Vaibhav Jathar. Explore AI approval workflows, local computer vision and offline machine learning through code, case studies and browser demos.",
+  authors: [{ name: OWNER.name, url: OWNER.linkedin }],
+  openGraph: { type: "website", siteName: OWNER.name },
+  twitter: { card: "summary" },
 };
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
-    >
-      <head>
-        <meta name="theme-color" content="#0a0a0a" />
-      </head>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+    <html lang="en">
+      <body className="antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: OWNER.name,
+              url: site,
+              jobTitle: "AI Intern",
+              worksFor: { "@type": "Organization", name: "Zycus" },
+              sameAs: [OWNER.linkedin, OWNER.github],
+            }),
+          }}
+        />
+        <Navigation />
         {children}
+        <AIAgent />
       </body>
     </html>
   );

@@ -1,0 +1,16 @@
+“Start yoga” and “do not start yoga” share most character sequences. A character classifier can rank the same function first for both requests.
+
+## Check the request twice
+
+I first look for a single target and an explicit action. I reject negation, delayed requests and competing targets. Then I compare the two highest scores.
+
+```python
+def clear_winner(first, second):
+    return first >= 0.32 and first - second >= 0.13
+```
+
+Those are application thresholds. They need validation when vocabulary or training data changes.
+
+## Count the refusals
+
+A model that declines every command will never choose an incorrect action. It will also never help. I track correctly routed requests, wrong choices and rejected valid wording separately. The browser example shows the three candidates even when the decision is to decline.

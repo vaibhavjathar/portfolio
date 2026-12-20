@@ -1,0 +1,90 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { matchRole, studies, source } from "../lib/evidence";
+import { retrieve } from "../lib/search";
+import { flight, quantities, predict, type Model } from "../lib/lab";
+import { readFileSync } from "node:fs";
+import { limit, raw, equal } from "../lib/server";
+
+test("job skills are exact, deduplicated, and ranked", () => {
+  const r = matchRole(
+    "RBAC, postgres, Go, PostgreSQL, gopher, JavaScript and RAG",
+  );
+  assert.deepEqual(r.gaps, ["Go"]);
+  assert.equal(r.skills.length, 5);
+  assert.ok(r.matches.some((e) => e.title === "Zycus"));
+  assert.ok(!r.skills.includes("Java"));
+  assert.equal(
+    matchRole("RAG FastAPI LangGraph PostgreSQL").matches[0].id,
+    "email-agent",
+  );
+  assert.equal(
+    matchRole("OpenCV Apple Vision Swift").matches[0].id,
+    "drone-security",
+  );
+  assert.deepEqual(matchRole("unrelated").matches, []);
+});
+test("retrieval uses project context and source links", () => {
+  assert.equal(retrieve("How does email review work?")[0].id, "email-agent");
+  assert.equal(
+    retrieve("which model?", "iot-predictor")[0].id,
+    "iot-predictor",
+  );
+  assert.equal(retrieve("unrelatedword").length, 0);
+  for (const [id, study] of Object.entries(studies))
+    for (const file of study.files)
+      assert.match(
+        source(id, file),
+        /^https:\/\/github.com\/vaibhavjathar\/.+\/blob\/[a-f0-9]{40}\//,
+      );
+});
+test("quantity units, ranges and whole values", () => {
+  assert.notDeepEqual(
+    quantities("$10 in 5 days"),
+    quantities("$100 in 15 days"),
+  );
+  assert.deepEqual(
+    quantities("₹ 1,000 in 5–7 business days and 5 percent"),
+    quantities("₹1000 in 5-7 business days and 5%"),
+  );
+  assert.notDeepEqual(quantities("11 weeks"), quantities("1 week"));
+});
+test("telemetry thresholds include boundaries", () => {
+  assert.match(flight(20, 60, 30, 0), /Low battery · Battery drop/);
+  assert.match(
+    flight(40, 61, 3000, 4000),
+    /Sampling gap · GPS displacement · Altitude change/,
+  );
+  assert.match(flight(40, 1, 45, 50), /No flags/);
+  assert.match(flight(10, 0, 0, 0), /range/);
+});
+const model: Model = JSON.parse(readFileSync("public/wearable.json", "utf8"));
+test("offline model preserves all catalog classes", () => {
+  assert.equal(model.names.length, 70);
+  model.parts.forEach(([action, label], i) => {
+    for (const verb of model.actions[action].slice(0, 2))
+      assert.equal(predict(verb + " " + label, model).result, model.names[i]);
+  });
+});
+test("wearable rejects unsafe or ambiguous requests", () => {
+  for (const cmd of [
+    "don’t start yoga",
+    "start yoga if possible",
+    "start yoga and swimming",
+    "stop and start running",
+    "begin yoga in 10 minutes",
+    "hello",
+  ])
+    assert.match(predict(cmd, model).result, /Declined/);
+  assert.equal(predict("show my heart rate variability", model).result, "hrv");
+});
+test("body limits, fixed-window throttling and secret checks", async () => {
+  const r = new Request("http://example.com", {
+    method: "POST",
+    body: "hello",
+  });
+  assert.equal(await raw(r, 4), null);
+  assert.equal(await limit(r, "test", 1), undefined);
+  assert.equal((await limit(r, "test", 1))?.status, 429);
+  assert.ok(!equal("", "") && !equal("one", "two") && equal("three", "three"));
+});

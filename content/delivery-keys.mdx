@@ -1,0 +1,20 @@
+A customer sends one email. The provider retries because it never received a response. Two workers now see what looks like new work. A check in Python followed by an insert gives both workers time to decide they were first.
+
+## Give the database the decision
+
+Hash the delivery key to obtain a stable job ID and enforce uniqueness on that ID. This simplified query illustrates the boundary.
+
+```sql
+INSERT INTO jobs (id, fingerprint)
+VALUES ($1, $2)
+ON CONFLICT (id)
+DO NOTHING;
+```
+
+On conflict, compare the stored payload fingerprint and reject mismatched content. A queue notification can wake a worker more than once. The worker still needs to claim a lease before it can draft.
+
+## Test the failure separately
+
+I exercised the intake path with four threads and twelve submissions sharing a key. Only one job persisted. A stub generator kept model latency out of the test.
+
+A different failure occurs if a mail provider accepts a reply just before a crash. Preventing a second send requires a delivery agreement with that provider. This project stops at draft review.

@@ -1,0 +1,29 @@
+import Match from "./Match";
+import { OWNER, EXPERIENCE } from "@/lib/data";
+export const metadata = {
+  title: "Recruiter mode",
+  description:
+    "Match job requirements to Vaibhav’s project code and work experience.",
+};
+export default function Page() {
+  return (
+    <main className="sheet">
+      <p className="eyebrow">Recruiter mode</p>
+      <h1>{OWNER.name}</h1>
+      <p className="lead">
+        {OWNER.title} · {OWNER.location}
+      </p>
+      <p>
+        {EXPERIENCE[0].role} at Zycus · {OWNER.education}
+      </p>
+      <div className="row my-6">
+        <a className="btn" href="/Vaibhav_s_Resume.pdf" download>
+          Download résumé
+        </a>
+        <a href={"mailto:" + OWNER.email}>Email Vaibhav ↗</a>
+        <a href={OWNER.linkedin}>LinkedIn ↗</a>
+      </div>
+      <Match />
+    </main>
+  );
+}

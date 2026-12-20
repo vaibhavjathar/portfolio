@@ -1,27 +1,39 @@
-import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { Resend } from "resend";
+import { OWNER } from "@/lib/data";
+import { parse, limit, failure } from "@/lib/server";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-export async function POST(req: NextRequest) {
-  const { name, email, company, message } = await req.json();
-
-  if (!name || !email || !message) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-  }
-
+const line = z
+  .string()
+  .trim()
+  .max(100)
+  .regex(/^[^\r\n]*$/);
+const form = z
+  .object({
+    name: line.min(1),
+    company: line.optional(),
+    email: z.email().max(254),
+    message: z.string().trim().min(1).max(4000),
+  })
+  .strict();
+export async function POST(req: Request) {
+  const stop = await limit(req, "contact", 5);
+  if (stop) return stop;
+  const fields = await parse(req, form);
+  if (!fields) return failure("Invalid form", 400);
+  if (!process.env.RESEND_API_KEY)
+    return failure("Use the email link instead", 503);
+  const { email, name, company, message } = fields;
   try {
-    await resend.emails.send({
-      from: "Portfolio Contact <onboarding@resend.dev>",
-      to: "vaibhavjathar287@gmail.com",
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+      from:
+        process.env.RESEND_FROM || "Portfolio Contact <onboarding@resend.dev>",
+      to: OWNER.email,
       replyTo: email,
-      subject: `Portfolio message from ${name}${company ? ` @ ${company}` : ""}`,
-      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "N/A"}\n\nMessage:\n${message}`,
+      subject: "Portfolio message from " + name,
+      text: [name, email, company || "", message].join("\n"),
     });
-
-    return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error("Contact API error:", err);
-    return NextResponse.json({ error: "Failed to send email" }, { status: 500 });
-  }
+    if (!error) return Response.json({ success: true });
+  } catch {}
+  return failure("Delivery failed", 502);
 }

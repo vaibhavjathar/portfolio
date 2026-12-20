@@ -1,0 +1,17 @@
+A clip can yield the labels “car” and “automobile” on the same frame. A fluent summary can turn those labels into two cars moving together. The labels support neither the count nor the motion.
+
+## Reduce what the model can say
+
+Assign an ID to each observation. Ask the model to select IDs, then render the saved observation next to its source image. Here is the selection step in isolation.
+
+```python
+def selected(rows, ids):
+    wanted = set(ids)
+    return [row for row in rows if row["id"] in wanted]
+```
+
+Matching on saved rows drops invented IDs and duplicate selections. If none match, the reviewer sees that there is no usable evidence.
+
+## Keep the uncertainty visible
+
+Sampling eight frames can miss a brief event. A correct citation can also point to a bad label. The reviewer needs the original frame to make that distinction.

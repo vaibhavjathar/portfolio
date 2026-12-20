@@ -178,7 +178,7 @@ export const PROJECTS: Project[] = [
       "SQLite",
       "Streamlit",
     ],
-    github: OWNER.github + "/drone-security-analyst",
+    github: "",
     thumbnail: "drone",
     featured: true,
   },

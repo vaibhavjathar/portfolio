@@ -48,6 +48,10 @@ test("case studies run each calculation, diagram and article", async ({
     await page.getByRole("button", { name: /^2\. / }).click();
     if (id === "iot-predictor") await page.getByText("Load classifier").click();
     await expect(page.locator("output")).toContainText(expected);
+    if (id === "drone-security") {
+      await expect(page.getByText("Private repository")).toBeVisible();
+      await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
+    }
     if (id === "email-agent") {
       await page.getByLabel("Test input").fill("$100 in 15 days");
       await expect(page.locator("output")).toContainText("match");
@@ -91,7 +95,7 @@ test("API validation and graceful keyless mode", async ({ request }) => {
   ).toBe(503);
   expect((await request.get("/api/analytics")).status()).toBe(401);
   const stats = await (await request.get("/api/stats")).json();
-  expect(stats.projects).toHaveLength(3);
+  expect(stats.projects).toHaveLength(2);
   expect(await (await request.get("/sitemap.xml")).text()).toContain(
     "projects/drone-security",
   );
@@ -102,7 +106,7 @@ test("signed refresh accepts only tracked repositories", async ({
   request,
 }) => {
   const body = JSON.stringify({
-    repository: { full_name: "vaibhavjathar/drone-security-analyst" },
+    repository: { full_name: "vaibhavjathar/customer-support-email-agent" },
   });
   const signature =
     "sha256=" + createHmac("sha256", "ci-only").update(body).digest("hex");

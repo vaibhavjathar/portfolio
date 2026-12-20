@@ -35,7 +35,7 @@ export default async function Study(props: Props) {
             "@context": "https://schema.org",
             "@type": "SoftwareSourceCode",
             name: p.title,
-            codeRepository: p.github,
+            codeRepository: p.github || undefined,
             description: p.description,
             author: { "@type": "Person", name: OWNER.name },
           }),
@@ -50,16 +50,20 @@ export default async function Study(props: Props) {
         <a className="btn primary" href="#lab">
           Try the demo ↓
         </a>
-        <a href={p.github}>GitHub ↗</a>
+        {p.github ? (
+          <a href={p.github}>GitHub ↗</a>
+        ) : (
+          <span className="muted">Private repository</span>
+        )}
         <a href="#ask">Ask about this project</a>
       </div>
-      <Stats id={p.id} />
+      {p.github && <Stats id={p.id} />}
       <Diagram stages={study.stages} />
       <h2>What I tested</h2>
       <p>{study.measure}</p>
       <p>{study.tradeoff}</p>
       <Lab id={p.id} />
-      <h2>Inspect the implementation</h2>
+      {p.github && <h2>Inspect the implementation</h2>}
       <div className="row">
         {study.files.map((file) => (
           <a key={file} href={source(p.id, file)}>

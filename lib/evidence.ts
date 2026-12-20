@@ -43,8 +43,8 @@ export const studies: Record<
       "A retry can repeat inference. Deduplicating intake protects the job record, but an external delivery service would need its own idempotency key.",
   },
   "drone-security": {
-    revision: "da92045dcb4d4dc4214fbca03012259699f34372",
-    files: ["src/live_review.py", "src/fleet.py", "src/telemetry.py"],
+    revision: "",
+    files: [],
     measure:
       "On a 1,501-reading fixture, restoring from a checkpoint replayed 501 rows. That includes a window of prior samples for display and anomaly context.",
     stages: [

@@ -1,5 +1,5 @@
 import { PROJECTS } from "./data";
-export const featured = PROJECTS.filter((p) => p.featured);
+export const featured = PROJECTS.filter((p) => p.featured && p.github);
 export const tag = "portfolio-github";
 export const account = "vaibhavjathar";
 export const repositories = featured.map((p) =>

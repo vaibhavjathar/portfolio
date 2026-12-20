@@ -39,6 +39,9 @@ export default function Navigation() {
       <Link prefetch={false} className="wide" href="/#contact">
         Contact
       </Link>
+      <a className="mobile-ask" href="#ask">
+        Ask AI
+      </a>
       <button
         aria-label="Toggle theme"
         onClick={() => {

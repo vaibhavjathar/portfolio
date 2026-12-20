@@ -82,6 +82,8 @@ export default function Contact() {
           <input
             required
             type="text"
+            aria-label="Your name"
+            maxLength={100}
             placeholder="Your name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -91,6 +93,8 @@ export default function Contact() {
           <input
             required
             type="email"
+            aria-label="Your email"
+            maxLength={254}
             placeholder="Your email"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -100,6 +104,8 @@ export default function Contact() {
         </div>
         <input
           type="text"
+          aria-label="Company (optional)"
+          maxLength={100}
           placeholder="Company (optional)"
           value={form.company}
           onChange={(e) => setForm({ ...form, company: e.target.value })}
@@ -108,6 +114,8 @@ export default function Contact() {
         />
         <textarea
           required
+          aria-label="Your message"
+          maxLength={4000}
           placeholder="Your message"
           rows={5}
           value={form.message}
@@ -124,7 +132,7 @@ export default function Contact() {
             style={{
               background:
                 status === "loading" ? "var(--accent-dim)" : "var(--accent)",
-              color: "#0a0a0a",
+              color: "var(--ink)",
             }}
           >
             {status === "loading" ? "Sending..." : "Send Message →"}
@@ -141,7 +149,13 @@ export default function Contact() {
           )}
           {status === "error" && (
             <span className="font-mono text-sm text-red-400">
-              Something went wrong. Email me directly.
+              Delivery unavailable.{" "}
+              <a
+                className="underline"
+                href={`mailto:${OWNER.email}?subject=${encodeURIComponent("Portfolio message from " + form.name)}&body=${encodeURIComponent(form.message)}`}
+              >
+                Open in your email app
+              </a>
             </span>
           )}
         </div>

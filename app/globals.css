@@ -345,3 +345,31 @@ output {
     scroll-behavior: auto !important;
   }
 }
+
+.mobile-ask {
+  display: none;
+}
+body:has(#jd:focus) .ask {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ask {
+    display: none;
+  }
+  .mobile-ask {
+    display: inline;
+  }
+  .top {
+    gap: 10px;
+    padding-inline: 4vw;
+  }
+  .brand {
+    font-size: 16px;
+  }
+}
+@media (max-width: 350px) {
+  .top {
+    font-size: 12px;
+    gap: 7px;
+  }
+}

@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vaibhav Jathar · Portfolio
 
-## Getting Started
+Use Node 22. Run `npm ci` and `npm run dev -- --hostname 127.0.0.1` to serve the Next.js UI and API routes together at http://127.0.0.1:3000. The browser labs, recruiter matching and portfolio search work without credentials.
 
-First, run the development server:
+## Explore
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- [Recruiter mode](http://127.0.0.1:3000/recruiter) extracts a fixed vocabulary in the browser. Coverage counts documented skills. It cannot assess experience level or qualifications. Job text never enters the chat or metrics payload.
+- Open a featured project to inspect its diagram, experiment with a calculation, or read the pinned Python source. Email and telemetry labs port selected rules. The wearable lab runs the trained model in JavaScript.
+- Open the assistant with Cmd/Ctrl + K. Use `/help`, `/projects`, `/email`, `/drone`, `/iot` or `/recruiter`. Voice input requires browser support and microphone permission. A browser may send audio to its speech service.
+- Update public facts in `lib/data.ts` and test evidence in `lib/evidence.ts`. Compile only reviewed local MDX sources listed in `lib/articles.ts`.
+- Rebuild the wearable weights with `PYTHONPATH=../iot ../iot/.venv/bin/python scripts/export_model.py` using the predictor revision pinned in the study.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Optional configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Set secrets in the deployment environment or an ignored `.env.local` file and restart Next.js.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+| --- | --- |
+| GROQ_API_KEY, GROQ_MODEL | Enable generated answers from public evidence. Model override is optional. Only validated portfolio links are offered for navigation. |
+| OPENAI_API_KEY | Add semantic embeddings to local TF-IDF retrieval. Sends chat queries and public records to the embedding provider. |
+| RESEND_API_KEY, RESEND_FROM | Enable contact delivery with a verified sender. The direct email link always works. |
+| GITHUB_READ_TOKEN | Optional read-only token for public repository stats and Actions. No token is required for anonymous requests. |
+| GITHUB_WEBHOOK_SECRET | Configure matching JSON push and workflow_run webhooks on each featured repository to POST /api/github. A valid signature refreshes the tagged cache on the next request. Otherwise data refreshes after 15 minutes. |
+| UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN | Enable shared fixed-window request limits and metrics. Without Redis, throttling is per server process. Use TRUST_PROXY=1 only when the proxy overwrites X-Real-IP. |
+| NEXT_PUBLIC_ANALYTICS=1, ANALYTICS_SECRET | Opt into aggregate page counts at build time with Redis configured. Use a long random dashboard token at /analytics. Counts are page views. No visitor ID is assigned. |
+| SITE_URL | Override the origin used by sitemap and metadata. |
 
-## Learn More
+## Checks
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run check`, `npm run lint` and `npm test`. GitHub Actions also verifies the Redis script and counters on an isolated instance, builds production assets, runs Playwright against the production server and uploads screenshots with a Lighthouse report. Provider credentials are excluded from CI.

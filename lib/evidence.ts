@@ -184,6 +184,8 @@ const vocabulary = [
     "Kubernetes",
     "MCP",
     "Kafka",
+    "Argo CD",
+    "Helm",
     "AWS",
     "Azure",
     "GCP",

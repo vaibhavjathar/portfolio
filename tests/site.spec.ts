@@ -20,7 +20,11 @@ test("home and mobile recruiter path keep role text local", async ({
   ).toBeVisible();
   await expect(page.locator("article").first()).toContainText("AI Support");
   await expect(page.getByText("Kafka", { exact: true })).toBeVisible();
+  await expect(page.locator(".ask")).toBeHidden();
   await page.screenshot({ path: "checks/mobile.png" });
+  await page.getByText("Ask AI", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -112,4 +116,21 @@ test("signed refresh accepts only tracked repositories", async ({
   expect(
     (await request.post("/api/github", { data: body, headers })).status(),
   ).toBe(200);
+});
+test("contact fallback and dashboard reject unconfigured delivery", async ({
+  page,
+}) => {
+  await page.goto("/#contact");
+  await page.getByLabel("Your name").fill("Tester");
+  await page.getByLabel("Your email").fill("test@example.org");
+  await page.getByLabel("Your message").fill("a & b");
+  await page.getByRole("button", { name: /Send Message/ }).click();
+  await expect(page.getByText("Open in your email app")).toHaveAttribute(
+    "href",
+    /a%20%26%20b/,
+  );
+  await page.goto("/analytics");
+  await page.getByLabel("Dashboard token").fill("unauthorized");
+  await page.getByText("View counts").click();
+  await expect(page.getByRole("status")).toContainText("Check dashboard");
 });

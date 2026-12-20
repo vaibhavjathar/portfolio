@@ -5,7 +5,7 @@ import { studies, source } from "@/lib/evidence";
 import { articles } from "@/lib/articles";
 import Diagram from "@/components/Diagram";
 import Lab from "@/components/Lab";
-import Stats from "@/components/Stats";
+
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () =>
@@ -57,7 +57,7 @@ export default async function Study(props: Props) {
         )}
         <a href="#ask">Ask about this project</a>
       </div>
-      {p.github && <Stats id={p.id} />}
+
       <Diagram stages={study.stages} />
       <h2>What I tested</h2>
       <p>{study.measure}</p>

@@ -1,10 +1,10 @@
 "use client";
+import ThemeToggle from "./ThemeToggle";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 export default function Navigation() {
-  const [light, set] = useState(false);
   const path = usePathname();
   useEffect(() => {
     const page = path.split("/")[1] || "home";
@@ -20,37 +20,33 @@ export default function Navigation() {
       }).catch(() => {});
   }, [path]);
   return (
-    <nav className="top">
-      <Link prefetch={false} className="brand" href="/">
-        vj<span>.dev</span>
-      </Link>
-      <Link prefetch={false} className="wide" href="/#projects">
-        Projects
-      </Link>
-      <Link prefetch={false} className="wide" href="/#experience">
-        Experience
-      </Link>
-      <Link prefetch={false} href="/blog">
-        Notes
-      </Link>
-      <Link prefetch={false} href="/recruiter" className="recruit">
-        Recruiter mode
-      </Link>
-      <Link prefetch={false} className="wide" href="/#contact">
-        Contact
-      </Link>
-      <a className="mobile-ask" href="#ask">
-        Ask AI
-      </a>
-      <button
-        aria-label="Toggle theme"
-        onClick={() => {
-          document.documentElement.dataset.theme = light ? "dark" : "light";
-          set(!light);
-        }}
-      >
-        {light ? "☾" : "☀"}
-      </button>
-    </nav>
+    <>
+      <nav className="top">
+        <Link prefetch={false} className="brand" href="/">
+          vaibhav.dev
+        </Link>
+        {Object.entries({
+          Projects: "projects",
+          About: "about",
+          Experience: "experience",
+          "Battle Log": "battlelog",
+          Contact: "contact",
+        }).map(([name, id]) => (
+          <Link key={id} prefetch={false} className="wide" href={"/#" + id}>
+            {name}
+          </Link>
+        ))}
+        <Link href="/blog" prefetch={false} className="wide">
+          Notes
+        </Link>
+        <Link href="/recruiter" prefetch={false} className="recruit">
+          Recruiter mode
+        </Link>
+        <a href="#ask" className="mobile-ask">
+          Ask AI
+        </a>
+      </nav>
+      <ThemeToggle />
+    </>
   );
 }

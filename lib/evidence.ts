@@ -106,13 +106,22 @@ export function source(id: string, file: string) {
   );
 }
 const workSkills = [
-  ["Gemini", "RBAC", "Audit logging"],
+  [
+    "Gemini",
+    "RBAC",
+    "Audit logging",
+    "Tool calling",
+    "Multi-tenant SaaS",
+    "Human-in-the-loop",
+  ],
   [
     "Python",
     "FastAPI",
     "PyTorch",
     "React",
     "DICOM",
+    "CDSS",
+    "Multi-agent systems",
     "OHIF",
     "Groq",
     "Computer Vision",
@@ -158,6 +167,9 @@ export const profile = {
 };
 
 const aliases: Record<string, string[]> = {
+  "Multi-agent systems": ["multi agent", "multi-agent orchestration"],
+  "Human-in-the-loop": ["HITL", "human approval"],
+  "Tool calling": ["function calling"],
   Kubernetes: ["k8s"],
   PostgreSQL: ["postgres"],
   React: ["react.js", "reactjs"],
@@ -175,7 +187,7 @@ const aliases: Record<string, string[]> = {
   Go: ["golang"],
   AWS: ["amazon web services"],
 };
-const vocabulary = [
+export const vocabulary = [
   ...new Set([
     ...evidence.flatMap((e) => e.skills),
     "Java",

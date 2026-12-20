@@ -1,94 +1,81 @@
+"use client";
+import { useEffect, useState } from "react";
 import { OWNER } from "@/lib/data";
-import { PROJECTS } from "@/lib/data";
-
-function Signal() {
-  const paths = Array.from({ length: 37 }, (_, i) => {
-    const y = i * 9 + 10,
-      mid = 180 + (i - 18) * 2.5;
-    const d =
-      "M 0 " +
-      y +
-      " C 130 " +
-      y +
-      ", 110 " +
-      mid +
-      ", 190 " +
-      mid +
-      " S 295 " +
-      (360 - y) +
-      ", 380 " +
-      (360 - y);
-    return (
-      <path key={i} d={d} opacity={0.25 + 0.7 * Math.abs(Math.cos(i / 6))} />
-    );
-  });
-  return (
-    <svg viewBox="0 0 380 360" aria-hidden="true" fill="none">
-      <defs>
-        <linearGradient id="ink">
-          <stop stopColor="currentColor" stopOpacity="0" />
-          <stop offset=".3" stopColor="currentColor" />
-          <stop offset=".75" stopColor="currentColor" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <g stroke="url(#ink)" strokeWidth="1.25">
-        {paths}
-      </g>
-      <circle
-        cx="190"
-        cy="180"
-        r="41"
-        fill="var(--background)"
-        stroke="currentColor"
-      />
-      <text
-        x="190"
-        y="187"
-        textAnchor="middle"
-        fontSize="22"
-        fontFamily="monospace"
-        fill="currentColor"
-      >
-        VJ
-      </text>
-    </svg>
-  );
-}
+import MatrixRain from "./backgrounds/MatrixRain";
+const roles = [
+  OWNER.title,
+  "Agentic AI Developer",
+  "Backend Engineer",
+  "Applied ML Engineer",
+];
 export default function Hero() {
+  const [role, setRole] = useState(roles[0]);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let index = 0,
+      length = roles[0].length,
+      deleting = true;
+    let timer = setTimeout(step, 3000);
+    function step() {
+      length += deleting ? -1 : 1;
+      if (length === 0) {
+        index = (index + 1) % roles.length;
+        deleting = false;
+      }
+      setRole(roles[index].slice(0, length));
+      if (length === roles[index].length) {
+        deleting = true;
+        timer = setTimeout(step, 3000);
+      } else timer = setTimeout(step, deleting ? 30 : 60);
+    }
+    return () => clearTimeout(timer);
+  }, []);
   return (
-    <header className="hero">
-      <div>
-        <p className="eyebrow">Pune, India · AI Intern at Zycus</p>
-        <h1>
-          {OWNER.name.replace(" Jathar", "")}
-          <br />
-          Jathar<span>.</span>
+    <section
+      id="hero"
+      className="relative min-h-svh grid place-items-center text-center px-5 overflow-hidden"
+    >
+      <MatrixRain />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 55% at 50% 50%,rgba(0,255,65,0.065),transparent 80%)",
+        }}
+      />
+      <div className="relative flex flex-col items-center gap-6">
+        <h1 className="text-6xl md:text-8xl font-bold tracking-tight">
+          {OWNER.name}
         </h1>
-        <h2>{OWNER.title}</h2>
-        <p className="lead">
-          I build AI systems that show their evidence, ask before taking action
-          and recover when a worker fails.
+        <div className="font-mono text-[var(--accent)] text-base sm:text-2xl min-h-12 sm:min-h-8 grid place-items-center">
+          <span aria-hidden="true">
+            {role}
+            <span className="cursor">|</span>
+          </span>
+          <span className="sr-only">{OWNER.title}</span>
+        </div>
+        <p className="text-sm font-mono text-[var(--muted)]">
+          Secure AI agents · Reliable APIs · Distributed systems
         </p>
-        <div className="row my-7">
+        <div className="row justify-center mt-3">
           <a className="btn primary" href="#projects">
-            Explore projects ↓
+            View Systems
           </a>
-          <a className="btn" href="/recruiter">
-            Recruiter mode ↗
+          <a className="btn" href="#contact">
+            Get in Touch
           </a>
         </div>
+        <a className="text-sm font-mono text-[var(--accent)]" href="/recruiter">
+          Recruiter mode ↗
+        </a>
       </div>
-      <aside>
-        <Signal />
-        <div className="row">
-          {PROJECTS.filter((p) => p.featured).map((p, i) => (
-            <a href={"/projects/" + p.id + "#lab"} key={p.id}>
-              {["01 / Inbox", "02 / Drone", "03 / Wearable"][i]}
-            </a>
-          ))}
-        </div>
-      </aside>
-    </header>
+      <a
+        className="absolute bottom-9 font-mono text-xs tracking-widest text-[var(--muted)]"
+        href="#projects"
+      >
+        SCROLL
+        <br />⌄
+      </a>
+    </section>
   );
 }

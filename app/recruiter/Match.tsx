@@ -1,8 +1,17 @@
 "use client";
+import Enquiry from "./Enquiry";
 import { useState } from "react";
 import { matchRole, source, studies, evidence } from "@/lib/evidence";
 export default function Match() {
-  const [value, set] = useState("");
+  const [value, change] = useState("");
+  const [viewed, record] = useState<string[]>([]);
+  function set(value: string) {
+    change(value);
+    record([]);
+  }
+  function opened(id: string) {
+    record((old) => (old.includes(id) ? old : [...old, id]));
+  }
   const { skills, matches, gaps } = matchRole(value);
   return (
     <>
@@ -63,16 +72,27 @@ export default function Match() {
           <h2>Selected work</h2>
         )}
       </div>
+      {skills.length > 0 && (
+        <Enquiry key={skills.join(",")} skills={skills} viewed={viewed} />
+      )}
       {(value.trim()
         ? matches
         : evidence
             .filter((e) => e.kind === "Experience" || studies[e.id])
             .map((e) => ({ ...e, hits: e.skills }))
       ).map((item) => (
-        <article className="panel" key={item.id}>
+        <article
+          className="panel"
+          key={item.id}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a")) opened(item.id);
+          }}
+        >
           <p className="eyebrow">{item.kind}</p>
           <h3>
-            <a href={item.href}>{item.title} ↗</a>
+            <a href={item.href} target="_blank" rel="noreferrer">
+              {item.title} ↗
+            </a>
           </h3>
           <div className="row">
             {item.hits.map((s) => (
@@ -81,20 +101,40 @@ export default function Match() {
           </div>
           <p>{item.summary}</p>
           {item.details && (
-            <details>
+            <details
+              onToggle={(e) => {
+                if (e.currentTarget.open) opened(item.id);
+              }}
+            >
               <summary>Implementation details</summary>
               <p>{item.details}</p>
             </details>
           )}
           <div className="row">
             {studies[item.id]?.files.map((f) => (
-              <a key={f} href={source(item.id, f)}>
+              <a
+                key={f}
+                href={source(item.id, f)}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {f} ↗
               </a>
             ))}
           </div>
         </article>
       ))}
+      {skills.length > 0 && (
+        <a
+          href="#follow-up"
+          onClick={() => {
+            const d = document.querySelector<HTMLDetailsElement>("#follow-up");
+            if (d) d.open = true;
+          }}
+        >
+          Contact Vaibhav ↑
+        </a>
+      )}
     </>
   );
 }

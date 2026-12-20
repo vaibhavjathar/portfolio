@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { PROJECTS } from "@/lib/data";
 
+import NeuralBackground from "./backgrounds/NeuralBackground";
 import IotThumbnail from "./thumbnails/IotThumbnail";
 import DroneThumbnail from "./thumbnails/DroneThumbnail";
 import EmailThumbnail from "./thumbnails/EmailThumbnail";
@@ -140,6 +141,7 @@ export default function Projects() {
       id="projects"
       className="relative py-24 px-6 md:px-12 lg:px-20 max-w-7xl mx-auto overflow-hidden"
     >
+      <NeuralBackground />
       <motion.div
         initial={false}
         whileInView={{ opacity: 1, y: 0 }}
@@ -151,7 +153,7 @@ export default function Projects() {
           PORTFOLIO
         </p>
         <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-          Selected projects
+          Systems I’ve Built
         </h2>
       </motion.div>
 

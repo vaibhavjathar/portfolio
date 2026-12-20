@@ -36,6 +36,12 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:3000/ >/dev/null
+          if [[ "$GITHUB_REF" == "refs/heads/codex/portfolio-upgrade" ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq espeak-ng
+            espeak-ng -s 140 -w /tmp/test-question.wav "Explain the email support agent project."
+            export INFERENCE_CHECK=1
+          fi
           npm run e2e
           npx lighthouse http://127.0.0.1:3000/ --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path=./checks/lighthouse.json
           node -e "for (const [k,v] of Object.entries(require('./checks/lighthouse.json').categories)) console.log(k, v.score)"

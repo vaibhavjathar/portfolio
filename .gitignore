@@ -42,3 +42,5 @@ next-env.d.ts
 
 /checks/
 /test-results/
+
+/public/inference/

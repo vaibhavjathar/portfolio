@@ -12,42 +12,38 @@ export const OWNER = {
 
 export const ABOUT = {
   paragraphs: [
-    "I’m Vaibhav, an AI intern at Zycus and a computer science graduate from MNNIT Prayagraj. I work on the parts of AI products that decide when to run a tool, when to ask for approval and how to recover after a failure.",
-    "My recent projects explore those decisions in three settings. A support worker can resume after a restart, a video reviewer links each observation to a frame, and an offline classifier can decline an ambiguous command.",
-    "Away from the keyboard, I played goalkeeper and coordinated the MNNIT football team.",
+    "I’m a software engineer working across applied AI, backend systems and product development. I’ve built tools for enterprise procurement, clinical decision support and financial services. My work spans the model, the API and the interface people use to check a result.",
+    "I design AI workflows around clear permissions and verifiable outputs. I separate read access from actions that change data, give reviewers the evidence behind a recommendation and test when an agent should ask for clarification or decline a request.",
+    "For backend services, I focus on how the system behaves under load and after a failure. I use database constraints to handle retries, queues to distribute work and checkpoints to resume it. I test those decisions with concurrent requests, recovery scenarios and end-to-end browser tests.",
   ],
   techStack: [
     {
-      label: "AI & Agents",
+      label: "AI systems",
       items:
-        "LangGraph / LangChain, CrewAI, Groq, OpenAI, Gemini, FAISS, Pydantic",
+        "LangGraph, LangChain, Gemini, MCP, A2A, multi-agent orchestration, tool calling, RAG",
     },
     {
-      label: "ML & Edge AI",
+      label: "Evaluation & security",
       items:
-        "PyTorch (TorchXRayVision), Scikit-learn, OpenCV, NumPy / Pandas, Edge ML, TF-IDF",
+        "Agent evaluation, regression datasets, human approval, RBAC, tenant isolation, audit logging",
     },
     {
-      label: "Domain Expertise",
+      label: "Backend & data",
       items:
-        "Multi-Tenant SaaS Security (RBAC, Audit Logging), Medical Imaging Standards (DICOM, PACS), XAI, Clinical Decision Support Systems (CDSS)",
+        "Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Redis, RabbitMQ",
     },
     {
-      label: "Backend",
-      items: "FastAPI, React.js / Next.js, Node.js, PostgreSQL, Redis",
-    },
-    {
-      label: "Frontend",
-      items: "React, TypeScript, Tailwind CSS, Framer Motion, OHIF Viewer v3",
-    },
-    {
-      label: "Infrastructure",
-      items: "Docker, Kubernetes, GitHub Actions, Alembic, Vercel, Render, Git",
-    },
-    {
-      label: "Currently Exploring",
+      label: "Machine learning",
       items:
-        "LLM fine-tuning, reasoning models, Agentic AI, Edge AI, Physical AI, AI in HealthCare",
+        "PyTorch, OpenCV, scikit-learn, FAISS, computer vision, on-device inference",
+    },
+    {
+      label: "Interfaces",
+      items: "React, TypeScript, Next.js, Tailwind CSS, OHIF, DICOM",
+    },
+    {
+      label: "Delivery & testing",
+      items: "Docker, Kubernetes, GitHub Actions, pytest, Playwright",
     },
   ],
 };
@@ -59,8 +55,10 @@ export const EXPERIENCE = [
     period: "June 2026 – Present",
     location: "Mumbai, Maharashtra (Hybrid)",
     bullets: [
-      "Developed a Gemini assistant for a multi-tenant contract application, with separate tools for queries and changes.",
-      "Added confirmation before writes and unified audit logging for user and agent actions.",
+      "Expanded a Gemini assistant from 19 to 21 tools for a multi-tenant contract application. Users can inspect extraction jobs and confirm changes from the same conversation.",
+      "Separated read-only tools from operations that modify data. Added single-use approvals and tested that unconfirmed actions could not write to the database.",
+      "Unified audit events across the application and all 21 tools so reviewers can trace a change back to a user or agent. Added automatic credential redaction.",
+      "Aligned role checks across the interface and backend and corrected how file transfers enforce tenant boundaries.",
     ],
   },
   {
@@ -69,20 +67,19 @@ export const EXPERIENCE = [
     period: "May 2026 – June 2026",
     location: "Pune, Maharashtra (Remote)",
     bullets: [
-      "Architected a full-stack Clinical Decision Support System (CDSS) integrating a PyTorch DenseNet121 model with FastAPI and React, enabling multi-label detection across 14 respiratory pathologies with confidence-based triage.",
-      "Built a custom OHIF v3 Viewer extension to process DICOM images, leveraging Groq LLM (LLaMA3) to auto-generate structured draft TRAP (Triage, Risk, Assessment, Plan) reports for accelerated radiology workflows.",
-      "Engineered a real-time diagnostic workflow, integrating the Web Speech API for seamless voice dictation and automating one-click DICOM Structured Report (SR) generation to ensure secure local patient data persistence.",
+      "Built a multi-agent clinical decision support system. Each agent assessed a distinct part of the case and verified its findings before the system combined them into one assessment for clinician review.",
+      "Integrated a PyTorch DenseNet121 model with FastAPI and React to flag 14 chest X-ray findings and prioritize studies by model confidence.",
+      "Extended OHIF Viewer with voice dictation and Llama-generated report drafts. Clinicians could review the draft beside the DICOM study and export a structured report.",
     ],
   },
   {
     company: "Savla Associates",
     role: "Software Developer Intern",
     period: "June 2025 – July 2025",
-    location: "Pune, Maharashtra",
+    location: "Pune, Maharashtra (Remote)",
     bullets: [
-      "Engineered and deployed the firm's first responsive corporate website using Next.js and Tailwind CSS, giving prospective clients a way to submit inquiries.",
-      "Designed a dynamic Life Insurance calculator with a Firebase backend, automating preliminary policy quotes and saving senior associates 5+ hours per week in manual consultations.",
-      "Collaborated with senior associates in an Agile environment to translate business needs into user-centric web features.",
+      "Worked with senior associates to turn their life insurance quoting process into a Firebase calculator. Automating preliminary quotes saved the team an estimated six hours per week.",
+      "Built and deployed the firm’s first responsive website with Next.js and Tailwind CSS, giving prospective clients a direct way to request a consultation.",
     ],
   },
 ];

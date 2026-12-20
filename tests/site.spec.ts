@@ -9,6 +9,8 @@ test("home and mobile recruiter path keep role text local", async ({
   page.on("request", (r) => sent.push(r.url() + (r.postData() || "")));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Jathar");
+  await expect(page.locator("body")).not.toContainText("Latest build checks");
+  await page.waitForTimeout(950);
   await page.screenshot({ path: "checks/home.png" });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("navigation").getByText("Recruiter mode").click();
@@ -64,7 +66,13 @@ test("assistant, keyboard navigation, theme", async ({ page }) => {
   await page.goto("/projects/email-agent");
   await page.getByText("Ask about this project").click();
   await page.getByText("Explain this project").click();
-  await expect(page.locator(".bubble.assistant")).toContainText("PostgreSQL");
+  await expect(page.getByLabel("Question", { exact: true })).toHaveValue(
+    "Explain this project",
+  );
+  await expect(
+    page.getByText("Enable local chat", { exact: false }),
+  ).toBeVisible();
+  await page.screenshot({ path: "checks/chat.png" });
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+k");
   await page.getByLabel("Question", { exact: true }).fill("/recruiter");
@@ -137,4 +145,104 @@ test("contact fallback and dashboard reject unconfigured delivery", async ({
   await page.getByLabel("Dashboard token").fill("unauthorized");
   await page.getByText("View counts").click();
   await expect(page.getByRole("status")).toContainText("Check dashboard");
+});
+
+test("recruiter checks experience, reviews named skills and opts into email", async ({
+  page,
+}) => {
+  await page.goto("/recruiter");
+  const input = page.locator("#jd");
+  await input.fill(
+    "Private hospital 123 wants a multi-agent CDSS engineer with DICOM, FastAPI, OHIF and PyTorch. Kubernetes is optional.",
+  );
+  const top = page.locator("article").first();
+  await expect(top).toContainText("Rises Analytics");
+  await top.locator("summary").click();
+  await page.locator("#follow-up summary").click();
+  await expect(page.locator("#follow-up")).toContainText("Rises Analytics");
+  await page.getByLabel("Work email").fill("recruiter@example.com");
+  await page.getByLabel("Company or role").fill("Health AI");
+  await page.getByText("Send enquiry").click();
+  await expect(page.locator("input:invalid")).toHaveCount(1);
+  await page.getByRole("checkbox").check();
+  const request = page.waitForRequest("**/api/recruiter");
+  await page.getByText("Send enquiry").click();
+  const req = await request;
+  expect(req.postData()).not.toContain("hospital");
+  expect(req.postDataJSON()).toMatchObject({
+    email: "recruiter@example.com",
+    consent: true,
+    viewed: ["job-1"],
+  });
+  await expect(page.getByText("Open your mail app")).toBeVisible();
+  await input.fill("Senior engineer in OpenCV, Swift, Apple Vision and SQLite");
+  await expect(top).toContainText("Drone Security");
+  await page.getByText("Clear", { exact: true }).click();
+  await expect(page.locator("#follow-up")).toHaveCount(0);
+});
+test("rejects forged or unsolicited recruiter payloads", async ({
+  request,
+}) => {
+  for (const data of [
+    { consent: false },
+    { consent: true, text: "raw JD" },
+    { consent: true, skills: ["invalid"] },
+  ]) {
+    const response = await request.post("/api/recruiter", {
+      data: {
+        email: "test@example.org",
+        company: "",
+        skills: ["Python"],
+        viewed: [],
+        ...data,
+      },
+    });
+    expect(response.status()).toBe(400);
+  }
+});
+test("real browser Qwen and Whisper inference", async ({ browser }) => {
+  test.skip(
+    process.env.INFERENCE_CHECK !== "1",
+    "Hosted model verification only",
+  );
+  test.setTimeout(320000);
+  const page = await browser.newPage({ permissions: ["microphone"] });
+  page.on("console", (m) => {
+    if (m.type() === "warning" || m.type() === "error")
+      console.log(m.text().slice(0, 200));
+  });
+  page.on("requestfailed", (r) =>
+    console.log("failed asset", new URL(r.url()).pathname.slice(0, 100)),
+  );
+  await page.goto("/projects/email-agent");
+  await page.getByText("Ask about this project").click();
+  await page.getByRole("button", { name: "Mic", exact: true }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).waitFor();
+  await page.waitForTimeout(4400);
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  const alert = page.locator(".vai [role=alert]");
+  const input = page.getByLabel("Question", { exact: true });
+  await expect
+    .poll(
+      async () =>
+        (await alert.count())
+          ? "error"
+          : (await input.inputValue())
+            ? "ready"
+            : "waiting",
+      { timeout: 100000 },
+    )
+    .toBe("ready");
+  console.log("Voice", await input.inputValue());
+  await expect(input).toHaveValue(/project|email|support|agent/i);
+  await page.getByText(/Enable local chat/).click();
+  await input.fill("How are duplicate emails handled?");
+  await page.getByRole("button", { name: "Send question" }).click();
+  await page
+    .locator(".vai .answer, .vai [role=alert]")
+    .first()
+    .waitFor({ timeout: 200000 });
+  await expect(page.locator(".vai .answer")).toBeVisible();
+  console.log("Generated", await page.locator(".vai .answer").innerText());
+  await page.screenshot({ path: "checks/inference.png" });
 });

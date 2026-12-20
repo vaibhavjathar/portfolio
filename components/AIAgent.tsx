@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { prepare, type Turn } from "@/lib/chat";
 import { studies } from "@/lib/evidence";
 
 const commands: Record<string, string> = {
@@ -15,237 +17,409 @@ const commands: Record<string, string> = {
   "/drone": "/projects/drone-security",
   "/iot": "/projects/iot-predictor",
 };
-type Msg = {
-  role: "assistant" | "user";
-  content: string;
-  sources?: { title: string; href: string }[];
-  mode?: string;
-};
-type Recognition = {
-  start: () => void;
-  abort: () => void;
-  onresult: (e: { results: { transcript: string }[][] }) => void;
-  onerror: () => void;
-  onend: () => void;
-};
-export default function AIAgent() {
-  const path = usePathname();
-  const id = path.split("/")[2];
-  const project = Object.hasOwn(studies, id) ? id : undefined;
-  const dialog = useRef<HTMLDialogElement>(null),
-    input = useRef<HTMLInputElement>(null),
-    end = useRef<HTMLDivElement>(null);
-  const mic = useRef<Recognition | null>(null);
-  const [text, set] = useState(""),
-    [messages, update] = useState<Msg[]>([]),
-    [busy, wait] = useState(false),
-    [voice, status] = useState("");
+type Message = Turn & { sources?: { title: string; href: string }[] };
+export default function AIAgent({ useMLX }: { useMLX: boolean }) {
+  const path = usePathname(),
+    id = path.split("/")[2],
+    project = Object.hasOwn(studies, id) ? id : undefined;
+  const [open, toggle] = useState(false),
+    [input, setInput] = useState(""),
+    [history, setHistory] = useState<Message[]>([]);
+  const [enabled, enable] = useState(useMLX),
+    [loading, status] = useState(""),
+    [error, warn] = useState(""),
+    [recording, record] = useState(false);
+  const box = useRef<HTMLInputElement>(null),
+    feed = useRef<HTMLDivElement>(null),
+    worker = useRef<Worker | null>(null);
+  const mic = useRef<MediaRecorder | null>(null);
+  const launch = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const open = () => {
-      if (location.hash === "#ask") dialog.current?.showModal();
+    const show = () => {
+      if (location.hash === "#ask") {
+        toggle(true);
+        window.history.replaceState(
+          null,
+          "",
+          location.pathname + location.search,
+        );
+      }
     };
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        dialog.current?.showModal();
+        toggle(true);
+      }
+      if (e.key === "Escape") {
+        record(false);
+        toggle(false);
       }
     };
-    open();
-    window.addEventListener("hashchange", open);
+    show();
+    window.addEventListener("hashchange", show);
     window.addEventListener("keydown", key);
     return () => {
-      window.removeEventListener("hashchange", open);
+      window.removeEventListener("hashchange", show);
       window.removeEventListener("keydown", key);
-      mic.current?.abort();
-      window.speechSynthesis?.cancel();
+      worker.current?.terminate();
+      mic.current?.stream.getTracks().forEach((t) => t.stop());
     };
   }, []);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
-  }, [messages, busy]);
-  function listen() {
-    const w = window as Window & {
-      SpeechRecognition?: new () => Recognition;
-      webkitSpeechRecognition?: new () => Recognition;
-    };
-    const Api = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Api) return status("Voice input unavailable. Type your question.");
-    if (mic.current) {
-      mic.current.abort();
-      return;
+    if (open) box.current?.focus();
+    else {
+      const r = mic.current;
+      if (r) {
+        r.onstop = null;
+        r.stream.getTracks().forEach((t) => t.stop());
+        mic.current = null;
+      }
+      window.speechSynthesis?.cancel();
     }
-    const m = (mic.current = new Api());
-    m.onresult = (e) => set(e.results[0][0].transcript.slice(0, 800));
-    m.onerror = () =>
-      status("Voice input unavailable. Check microphone permission.");
-    m.onend = () => {
-      mic.current = null;
-      status((old) => (old === "Listening…" ? "" : old));
-    };
-    status("Listening…");
-    m.start();
+  }, [open]);
+  useEffect(() => {
+    const list = feed.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [history, loading, open]);
+  function close() {
+    toggle(false);
+    record(false);
+    launch.current?.focus();
   }
-  async function ask(value: string) {
-    const q = value.trim();
-    if (!q || busy) return;
-    if (Object.hasOwn(commands, q)) {
-      location.assign(commands[q]);
-      dialog.current?.close();
+  function infer(data: object, task: string) {
+    return new Promise<string>((resolve, reject) => {
+      const w = (worker.current ??= new Worker("/inference/worker.js", {
+        type: "module",
+      }));
+      const fail = () => {
+        clearTimeout(timer);
+        w.terminate();
+        worker.current = null;
+        reject(
+          Error(
+            "The local model could not load. Check your connection and available memory, then retry.",
+          ),
+        );
+      };
+      const timer = setTimeout(fail, 240000);
+      w.onerror = fail;
+      w.onmessage = ({ data }) => {
+        if (data.error) return fail();
+        if (data.progress !== undefined) {
+          status(
+            data.progress === 100
+              ? task
+              : "Loading model · " + data.progress + "%",
+          );
+          return;
+        }
+        clearTimeout(timer);
+        resolve(data.text?.trim() || "");
+      };
+      w.postMessage(data);
+    });
+  }
+  async function listen() {
+    warn("");
+    if (mic.current?.state === "recording") {
+      mic.current.stop();
       return;
     }
-    set("");
-    status("");
-    if (q.startsWith("/")) {
-      update([
-        ...messages,
-        {
-          role: "assistant",
-          content: "Available commands · " + Object.keys(commands).join(" "),
-        },
-      ]);
-      return;
-    }
-    const history: Msg[] = [...messages, { role: "user", content: q }];
-    update(history);
-    wait(true);
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+      return warn(
+        "Recording needs HTTPS or localhost and a browser with microphone support.",
+      );
+    status("Requesting microphone…");
+    let stream: MediaStream | undefined;
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project,
-          messages: history
-            .slice(-7)
-            .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) })),
-        }),
-      });
-      const data = await response.json();
-      update([
-        ...history,
-        {
-          role: "assistant",
-          content: data.text || data.error,
-          sources: data.sources,
-          mode: data.mode,
-        },
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!feed.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        status("");
+        return;
+      }
+      const r = (mic.current = new MediaRecorder(stream));
+      const chunks: Blob[] = [];
+      const timer = setTimeout(() => {
+        if (r.state === "recording") r.stop();
+      }, 20000);
+      r.ondataavailable = (e) => chunks.push(e.data);
+      r.onstop = async () => {
+        clearTimeout(timer);
+        r.stream.getTracks().forEach((t) => t.stop());
+        mic.current = null;
+        record(false);
+        status("Transcribing…");
+        try {
+          const context = new AudioContext({ sampleRate: 16000 });
+          const buffer = await context
+            .decodeAudioData(
+              await new Blob(chunks, { type: r.mimeType }).arrayBuffer(),
+            )
+            .finally(() => context.close());
+          const audio = buffer.getChannelData(0);
+          if (!audio.some((n) => Math.abs(n) > 0.005))
+            throw Error("No speech detected. Check the selected microphone.");
+          const text = await infer({ audio }, "Transcribing…");
+          if (text) setInput(text.slice(0, 800));
+          else warn("No speech detected. Try again.");
+        } catch (e) {
+          warn(e instanceof Error ? e.message : "Could not read audio.");
+        } finally {
+          status("");
+          box.current?.focus();
+        }
+      };
+      r.start();
+      status("");
+      record(true);
+    } catch (e) {
+      stream?.getTracks().forEach((t) => t.stop());
+      status("");
+      warn(
+        e instanceof DOMException && e.name === "NotAllowedError"
+          ? "Microphone blocked. Allow microphone access for this site and retry."
+          : "No microphone could be opened. Check your input device.",
+      );
+    }
+  }
+  async function send(raw: string) {
+    const q = raw.trim();
+    if (!q || loading || recording) return;
+    if (Object.hasOwn(commands, q)) {
+      close();
+      location.assign(commands[q]);
+      return;
+    }
+    if (q.startsWith("/")) {
+      warn("Commands · " + Object.keys(commands).join(" "));
+      setInput("");
+      return;
+    }
+    if (!enabled) {
+      setInput(q);
+      warn("Enable local chat below to generate an answer.");
+      return;
+    }
+    warn("");
+    status("Thinking…");
+    setInput("");
+    const next: Message[] = [...history, { role: "user", content: q }];
+    setHistory(next);
+    try {
+      const turns = next
+        .slice(-6)
+        .map(({ role, content }) => ({
+          role,
+          content: content.slice(0, 1600),
+        }));
+      let result: { text: string; sources: Message["sources"] };
+      if (useMLX) {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: turns, project }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw Error(data.error);
+        result = data;
+      } else {
+        const { messages, sources } = prepare(turns, project);
+        result = { text: await infer({ messages }, "Thinking…"), sources };
+      }
+      if (!result.text) throw Error("No answer generated. Try rephrasing.");
+      setHistory([
+        ...next,
+        { role: "assistant", content: result.text, sources: result.sources },
       ]);
-    } catch {
-      update([
-        ...history,
-        {
-          role: "assistant",
-          content: "Couldn’t reach the assistant. Try /projects.",
-        },
-      ]);
+    } catch (e) {
+      setHistory(history);
+      setInput(q);
+      warn(e instanceof Error ? e.message : "Request failed. Try again.");
     } finally {
-      wait(false);
-      input.current?.focus();
+      status("");
+      box.current?.focus();
     }
   }
   return (
     <>
-      <button className="ask" onClick={() => dialog.current?.showModal()}>
-        Ask Vaibhav’s AI <kbd>⌘ K</kbd>
-      </button>
-      <dialog
-        className="assistant"
-        ref={dialog}
-        aria-label="Portfolio assistant"
-        onClose={() => {
-          mic.current?.abort();
-          window.speechSynthesis?.cancel();
-          if (location.hash === "#ask")
-            history.replaceState(null, "", location.pathname + location.search);
+      <motion.button
+        className="ask fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
+        ref={launch}
+        style={{
+          background: "var(--accent)",
+          color: "var(--ink)",
+          boxShadow: "0 0 26px #00ff4130",
         }}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        aria-label={open ? "Minimize AI assistant" : "Open AI assistant"}
+        aria-expanded={open}
+        onClick={() => (open ? close() : toggle(true))}
       >
-        <div className="row justify-between">
-          <strong>Portfolio assistant</strong>
-          <button onClick={() => dialog.current?.close()}>Close ×</button>
-        </div>
-        <p className="muted">
-          Public work only. Questions may go to AI providers. Dictation uses
-          browser speech services. Type /help for commands.
-        </p>
-        <div className="chat" aria-live="polite">
-          {!messages.length && (
-            <div className="row">
-              {(project
-                ? ["Explain this project", "How was this tested?"]
-                : [
-                    "How does email review work?",
-                    "Show drone evidence",
-                    "/recruiter",
-                    "/help",
-                  ]
-              ).map((q) => (
-                <button className="btn" key={q} onClick={() => ask(q)}>
-                  {q}
-                </button>
-              ))}
-            </div>
-          )}
-          {messages.map((m, i) => (
-            <div key={i} className={"bubble " + m.role}>
-              <small>{m.mode || m.role}</small>
-              <p>{m.content}</p>
-              <div className="row">
-                {m.sources?.map((s) => (
-                  <a
-                    key={s.href}
-                    href={s.href}
-                    onClick={() => dialog.current?.close()}
-                  >
-                    {s.title} ↗
-                  </a>
-                ))}
-                {m.role === "assistant" && (
-                  <button
-                    onClick={() => {
-                      if (!window.speechSynthesis)
-                        return status("Speech unavailable");
-                      speechSynthesis.cancel();
-                      speechSynthesis.speak(
-                        new SpeechSynthesisUtterance(m.content),
-                      );
-                    }}
-                  >
-                    Read aloud
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-          {busy && <p>Searching…</p>}
-          <div ref={end} />
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            ask(text);
-          }}
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <input
-            ref={input}
-            aria-label="Question"
-            maxLength={800}
-            value={text}
-            onChange={(e) => set(e.target.value)}
-            placeholder="Ask a question or enter /help"
+          <path
+            d={
+              open
+                ? "M18 6 6 18M6 6l12 12"
+                : "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+            }
           />
-          <div className="row">
-            <button type="button" onClick={listen}>
-              Dictate
-            </button>
-            <span role="status">{voice}</span>
-            <button
-              className="btn primary ml-auto"
-              disabled={busy || !text.trim()}
+        </svg>
+      </motion.button>
+      <AnimatePresence>
+        {open && (
+          <motion.section
+            className="vai"
+            role="dialog"
+            aria-label="V.ai portfolio assistant"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 14 }}
+          >
+            <header className="vai-bar">
+              <span
+                className="rounded-full w-2 h-2"
+                style={{ background: loading ? "orange" : "var(--accent)" }}
+              />
+              <div>
+                <b>V.ai</b> · <strong>VAIBHAV’S AI</strong>
+                <br />
+                <small>
+                  {useMLX ? "Qwen 1.5B · Mac" : "Qwen 0.5B · Browser"}
+                </small>
+              </div>
+              <button
+                className="ml-auto"
+                disabled={!!loading || recording}
+                onClick={() => {
+                  setHistory([]);
+                  setInput("");
+                  warn("");
+                }}
+              >
+                Clear
+              </button>
+              <button aria-label="Close" className="text-xl" onClick={close}>
+                ×
+              </button>
+            </header>
+            <div className="vai-feed" ref={feed} aria-live="polite">
+              {!history.length && (
+                <>
+                  <p>
+                    Hi, I’m V.ai. Ask me about Vaibhav’s experience or how his
+                    projects work.
+                  </p>
+                  {(project
+                    ? ["Explain this project", "How was this tested?"]
+                    : [
+                        "What did Vaibhav build at Zycus?",
+                        "How does the email agent handle retries?",
+                        "How did the clinical agents work together?",
+                      ]
+                  ).map((q) => (
+                    <button
+                      key={q}
+                      className="suggestion"
+                      onClick={() => send(q)}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </>
+              )}
+              {history.map((msg, i) => (
+                <div
+                  key={i}
+                  className={msg.role === "user" ? "question" : "answer"}
+                >
+                  {msg.content}
+                  {msg.sources && (
+                    <div className="row mt-3 text-xs">
+                      {msg.sources.map((s) => (
+                        <a key={s.href} href={s.href} onClick={close}>
+                          {s.title} ↗
+                        </a>
+                      ))}
+                      <button
+                        onClick={() => {
+                          if (!window.speechSynthesis)
+                            return warn("Audio playback unavailable.");
+                          speechSynthesis.cancel();
+                          speechSynthesis.speak(
+                            new SpeechSynthesisUtterance(msg.content),
+                          );
+                        }}
+                      >
+                        Read aloud
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {loading && <p role="status">{loading}</p>}
+              {error && <p role="alert">{error}</p>}
+            </div>
+            {!enabled && (
+              <button
+                className="action px-4 text-left"
+                onClick={() => {
+                  enable(true);
+                  warn("");
+                  box.current?.focus();
+                }}
+              >
+                Enable local chat · ~540 MB on first question
+              </button>
+            )}
+            <div className="vai-notice">
+              Voice uses Whisper on this device (~70 MB first use). Review text
+              before sending. Type /help for shortcuts.
+            </div>
+            <form
+              className="vai-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send(input);
+              }}
             >
-              Send
-            </button>
-          </div>
-        </form>
-      </dialog>
+              <button
+                type="button"
+                disabled={!!loading}
+                onClick={listen}
+                className="action"
+              >
+                {recording ? "Stop" : "Mic"}
+              </button>
+              <input
+                aria-label="Question"
+                maxLength={800}
+                ref={box}
+                placeholder="Ask about Vaibhav…"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+              />
+              <button
+                type="submit"
+                disabled={!!loading || recording || !input.trim()}
+                aria-label="Send question"
+              >
+                →
+              </button>
+            </form>
+          </motion.section>
+        )}
+      </AnimatePresence>
     </>
   );
 }

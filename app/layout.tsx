@@ -38,7 +38,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         />
         <Navigation />
         {children}
-        <AIAgent />
+        <AIAgent
+          useMLX={Boolean(
+            !process.env.VERCEL &&
+            process.env.PORTFOLIO_MLX_PYTHON &&
+            process.env.PORTFOLIO_MLX_CACHE &&
+            process.platform === "darwin",
+          )}
+        />
       </body>
     </html>
   );

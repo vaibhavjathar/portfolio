@@ -88,3 +88,29 @@ test("body limits, fixed-window throttling and secret checks", async () => {
   assert.equal((await limit(r, "test", 1))?.status, 429);
   assert.ok(!equal("", "") && !equal("one", "two") && equal("three", "three"));
 });
+
+import { prepare } from "../lib/chat";
+import { enquiry, summary } from "../lib/enquiry";
+test("follow-up retains job evidence and avoids confusing broker hints with intake", () => {
+  const query = prepare([
+    { role: "user", content: "How are duplicate emails handled?" },
+    { role: "assistant", content: "A job ID is used." },
+    { role: "user", content: "How did he test that?" },
+  ]);
+  assert.match(query.messages[0].content, /unique PostgreSQL job/);
+  assert.doesNotMatch(query.messages[0].content, /Redis suppresses/);
+});
+test("enquiry contains only controlled evidence and contact details", () => {
+  const fields = {
+    email: "test@example.com",
+    company: "AI",
+    consent: true,
+    skills: ["RAG", "Kafka"],
+    viewed: ["email-agent"],
+  };
+  assert.ok(enquiry.safeParse(fields).success);
+  assert.ok(
+    !enquiry.safeParse({ ...fields, description: "Confidential" }).success,
+  );
+  assert.match(summary(fields), /Missing evidence — Kafka/);
+});

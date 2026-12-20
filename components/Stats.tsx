@@ -1,12 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
+import { PROJECTS, EXPERIENCE, BATTLE_LOG } from "@/lib/data";
 import type { Health } from "@/lib/github";
 type Results = {
   repos: number | null;
   followers: number | null;
   projects: Health[];
 };
-export default function Stats({ id }: { id?: string }) {
+export default function Stats() {
   const [data, set] = useState<Results | null>();
   useEffect(() => {
     const c = new AbortController();
@@ -19,37 +20,23 @@ export default function Stats({ id }: { id?: string }) {
     return () => c.abort();
   }, []);
   return (
-    <section className={id ? "" : "sheet"} aria-label="GitHub activity">
-      {!id && (
-        <>
-          <p className="eyebrow">GitHub</p>
-          <h2>Latest build checks</h2>
-          {data?.repos != null && (
-            <p>
-              {data.repos} public repositories · {data.followers} followers
-            </p>
-          )}
-        </>
-      )}
-      {!data ? (
-        <p className="muted">
-          {data === null ? "GitHub status unavailable" : "Checking GitHub…"}
-        </p>
-      ) : (
-        data.projects
-          .filter((p) => !id || id === p.id)
-          .map((p) => (
-            <a key={p.id} className="health" href={p.url}>
-              <span>
-                {id ? "Latest push" : p.name}{" "}
-                {p.stars != null && " · " + p.stars + " ★"}
-              </span>
-              <span>
-                CI {p.status} {p.commit} {p.updated} ↗
-              </span>
-            </a>
-          ))
-      )}
+    <section
+      className="max-w-5xl mx-auto py-12 px-6"
+      aria-label="Portfolio in numbers"
+    >
+      <div className="grid grid-cols-2 md:grid-cols-4 border-y border-[var(--border)] py-9 gap-8 text-center font-mono">
+        {[
+          [PROJECTS.length, "Projects"],
+          [EXPERIENCE.length, "Internships"],
+          [BATTLE_LOG.certifications.length, "Certifications"],
+          [data?.repos ?? "—", "Public repositories"],
+        ].map(([v, k]) => (
+          <div key={k}>
+            <strong className="text-4xl text-[var(--accent)]">{v}</strong>
+            <p className="mt-2 text-xs">{k}</p>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

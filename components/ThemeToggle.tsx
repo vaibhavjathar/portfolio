@@ -8,7 +8,10 @@ const LINKS = 6;
 export default function ThemeToggle() {
   const [isDark, setIsDark] = useState(true);
   const [isPulling, setIsPulling] = useState(false);
-  const [overlay, setOverlay] = useState<{ expanded: boolean; dark: boolean } | null>(null);
+  const [overlay, setOverlay] = useState<{
+    expanded: boolean;
+    dark: boolean;
+  } | null>(null);
 
   const trigger = useCallback(() => {
     if (isPulling) return;
@@ -19,8 +22,8 @@ export default function ThemeToggle() {
       setOverlay({ expanded: false, dark: !toLight });
       requestAnimationFrame(() =>
         requestAnimationFrame(() =>
-          setOverlay({ expanded: true, dark: !toLight })
-        )
+          setOverlay({ expanded: true, dark: !toLight }),
+        ),
       );
     }, 280);
   }, [isDark, isPulling]);
@@ -29,7 +32,10 @@ export default function ThemeToggle() {
     if (!overlay?.expanded) return;
     const next = !isDark;
     setIsDark(next);
-    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    document.documentElement.setAttribute(
+      "data-theme",
+      next ? "dark" : "light",
+    );
     setOverlay(null);
     setIsPulling(false);
   }, [isDark, overlay]);
@@ -51,9 +57,17 @@ export default function ThemeToggle() {
       )}
 
       <div
-        className="fixed top-[72px] right-6 z-40 flex flex-col items-center cursor-pointer select-none"
+        className="pull-theme fixed top-[60px] right-5 z-40 flex flex-col items-center cursor-pointer select-none"
         onClick={trigger}
-        aria-label="Toggle light/dark mode"
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            trigger();
+          }
+        }}
+        aria-label="Toggle theme"
       >
         {/* Ceiling pin */}
         <div
@@ -114,8 +128,21 @@ export default function ThemeToggle() {
               fill="none"
               style={{ marginTop: -3 }}
             >
-              <circle cx="10" cy="10" r="8" stroke="var(--accent)" strokeWidth="2" opacity="0.8" />
-              <circle cx="10" cy="10" r="3.5" fill="var(--accent)" opacity="0.5" />
+              <circle
+                cx="10"
+                cy="10"
+                r="8"
+                stroke="var(--accent)"
+                strokeWidth="2"
+                opacity="0.8"
+              />
+              <circle
+                cx="10"
+                cy="10"
+                r="3.5"
+                fill="var(--accent)"
+                opacity="0.5"
+              />
             </svg>
           </motion.div>
         </motion.div>

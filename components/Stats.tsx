@@ -1,17 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
 import { PROJECTS, EXPERIENCE, BATTLE_LOG } from "@/lib/data";
-import type { Health } from "@/lib/github";
 type Results = {
   repos: number | null;
-  followers: number | null;
-  projects: Health[];
 };
 export default function Stats() {
   const [data, set] = useState<Results | null>();
   useEffect(() => {
     const c = new AbortController();
-    fetch("/api/stats", { signal: c.signal })
+    fetch("/api/stats?summary=1", { signal: c.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then(set)
       .catch(() => {

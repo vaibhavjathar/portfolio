@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 
 const LINKS = 6;
@@ -16,6 +16,11 @@ export default function ThemeToggle() {
   const trigger = useCallback(() => {
     if (isPulling) return;
     const toLight = isDark;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.dataset.theme = toLight ? "light" : "dark";
+      setIsDark(toLight);
+      return;
+    }
     setIsPulling(true);
 
     setTimeout(() => {
@@ -40,6 +45,13 @@ export default function ThemeToggle() {
     setIsPulling(false);
   }, [isDark, overlay]);
 
+  // A tab switch or a change in motion preferences may cancel transitionend.
+  useEffect(() => {
+    if (!overlay?.expanded) return;
+    const timer = window.setTimeout(onOverlayEnd, 850);
+    return () => window.clearTimeout(timer);
+  }, [overlay, onOverlayEnd]);
+
   return (
     <>
       {overlay && (
@@ -56,6 +68,13 @@ export default function ThemeToggle() {
         />
       )}
 
+      <button
+        className="mobile-ask"
+        onClick={trigger}
+        aria-label="Switch color scheme"
+      >
+        {isDark ? "Light" : "Dark"}
+      </button>
       <div
         className="pull-theme fixed top-[60px] right-5 z-40 flex flex-col items-center cursor-pointer select-none"
         onClick={trigger}

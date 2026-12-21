@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { prepare, type Turn } from "@/lib/chat";
+import { prepare, reviewAnswer, type Turn } from "@/lib/chat";
 import { studies } from "@/lib/evidence";
 
 const commands: Record<string, string> = {
@@ -222,10 +222,23 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
         if (!response.ok) throw Error(data.error);
         result = data;
       } else {
-        const { browserMessages: messages, sources } = prepare(turns, project);
-        result = { text: await infer({ messages }, "Thinking…"), sources };
+        const {
+          browserMessages: messages,
+          sources,
+          evidenceText,
+        } = prepare(turns, project);
+        result = {
+          text: reviewAnswer(
+            await infer({ messages }, "Thinking…"),
+            evidenceText,
+          ),
+          sources,
+        };
       }
-      if (!result.text) throw Error("No answer generated. Try rephrasing.");
+      if (!result.text)
+        throw Error(
+          "I couldn’t verify that answer against the portfolio. Try asking about a specific project.",
+        );
       setHistory([
         ...next,
         { role: "assistant", content: result.text, sources: result.sources },

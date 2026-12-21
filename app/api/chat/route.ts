@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { z } from "zod";
 import { limit, parse, failure } from "@/lib/server";
-import { prepare } from "@/lib/chat";
+import { prepare, reviewAnswer } from "@/lib/chat";
 import { studies } from "@/lib/evidence";
 const schema = z
   .object({
@@ -65,8 +65,19 @@ export async function POST(req: Request) {
   if (running) return failure("Local model busy. Try again shortly.", 429);
   running = true;
   try {
-    const { messages, sources } = prepare(data.messages, data.project);
-    const text = await generate(python, cache, JSON.stringify(messages));
+    const { messages, sources, evidenceText } = prepare(
+      data.messages,
+      data.project,
+    );
+    const text = reviewAnswer(
+      await generate(python, cache, JSON.stringify(messages)),
+      evidenceText,
+    );
+    if (!text)
+      return failure(
+        "I couldn’t verify that answer against the portfolio. Try asking about a specific project.",
+        422,
+      );
     return Response.json(
       { text, sources },
       { headers: { "Cache-Control": "no-store" } },

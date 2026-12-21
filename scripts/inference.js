@@ -49,7 +49,7 @@ self.onmessage = async ({ data }) => {
       const result = await generator(prompt, {
         max_new_tokens: 145,
         do_sample: false,
-        repetition_penalty: 1.08,
+        repetition_penalty: 1.03,
         return_full_text: false,
       });
       const answer = result[0].generated_text;

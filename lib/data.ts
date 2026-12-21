@@ -55,8 +55,8 @@ export const EXPERIENCE = [
     period: "June 2026 – Present",
     location: "Mumbai, Maharashtra (Hybrid)",
     bullets: [
-      "Expanded a Gemini assistant from 19 to 21 tools for a multi-tenant contract application. Users can inspect extraction jobs and confirm changes from the same conversation.",
-      "Separated read-only tools from operations that modify data. Added single-use approvals and tested that unconfirmed actions could not write to the database.",
+      "Added two tools to a Gemini assistant for a multi-tenant contract application, bringing the total to 21. Users can inspect extraction jobs and confirm changes in one conversation.",
+      "Separated read-only tools from operations that modify data. Required a single-use approval token that expires after 15 minutes. Verified that requests without confirmation could not write to the database.",
       "Unified audit events across the application and all 21 tools so reviewers can trace a change back to a user or agent. Added automatic credential redaction.",
       "Aligned role checks across the interface and backend and corrected how file transfers enforce tenant boundaries.",
     ],

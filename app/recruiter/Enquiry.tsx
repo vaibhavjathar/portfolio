@@ -14,7 +14,7 @@ export default function Enquiry({
   const retry = useRef({ payload: "", id: "" });
   if (state === "sent")
     return (
-      <p className="panel" role="status">
+      <p className="panel" id="follow-up" role="status">
         Thanks. Your enquiry was sent to Vaibhav.
       </p>
     );
@@ -27,6 +27,7 @@ export default function Enquiry({
         onSubmit={async (e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
+          if (!form.has("consent")) return;
           const data = {
             email: String(form.get("email")).trim(),
             company: String(form.get("company")).trim(),
@@ -87,6 +88,7 @@ export default function Enquiry({
             <input
               style={{ width: "auto", margin: "6px 0" }}
               type="checkbox"
+              name="consent"
               required
             />
             Share my contact details and the summary above with Vaibhav so he

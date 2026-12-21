@@ -45,8 +45,8 @@ export default function Navigation() {
         <a href="#ask" className="mobile-ask">
           Ask AI
         </a>
+        <ThemeToggle />
       </nav>
-      <ThemeToggle />
     </>
   );
 }

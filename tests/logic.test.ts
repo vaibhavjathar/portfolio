@@ -89,7 +89,7 @@ test("body limits, fixed-window throttling and secret checks", async () => {
   assert.ok(!equal("", "") && !equal("one", "two") && equal("three", "three"));
 });
 
-import { prepare } from "../lib/chat";
+import { prepare, reviewAnswer } from "../lib/chat";
 import { enquiry, summary } from "../lib/enquiry";
 test("follow-up retains job evidence and avoids confusing broker hints with intake", () => {
   const query = prepare([
@@ -97,7 +97,7 @@ test("follow-up retains job evidence and avoids confusing broker hints with inta
     { role: "assistant", content: "A job ID is used." },
     { role: "user", content: "How did he test that?" },
   ]);
-  assert.match(query.messages[0].content, /unique PostgreSQL job/);
+  assert.match(query.messages[0].content, /PostgreSQL.*unique job ID/);
   assert.doesNotMatch(query.messages[0].content, /Redis suppresses/);
 });
 test("enquiry contains only controlled evidence and contact details", () => {
@@ -113,4 +113,28 @@ test("enquiry contains only controlled evidence and contact details", () => {
     !enquiry.safeParse({ ...fields, description: "Confidential" }).success,
   );
   assert.match(summary(fields), /Missing evidence — Kafka/);
+});
+
+test("filter unsupported metrics and unmeasured outcomes from generated answers", () => {
+  const clinical = prepare([
+    { role: "user", content: "What did he build at Rises Analytics?" },
+  ]);
+  assert.equal(
+    reviewAnswer(
+      "He flagged 14 findings. This increased accuracy. It saved 42 hours.",
+      clinical.evidenceText,
+    ),
+    "He flagged 14 findings.",
+  );
+  assert.equal(
+    reviewAnswer(
+      "He added 21 tools. There are 21 tools in total.",
+      "Zycus 21 tools",
+    ),
+    "There are 21 tools in total.",
+  );
+  assert.equal(
+    reviewAnswer("He achieved 14% improvement.", clinical.evidenceText),
+    "",
+  );
 });

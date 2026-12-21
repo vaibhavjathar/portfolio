@@ -24,6 +24,11 @@ test("home and mobile recruiter path keep role text local", async ({
   await expect(page.getByText("Kafka", { exact: true })).toBeVisible();
   await expect(page.locator(".ask")).toBeHidden();
   await page.screenshot({ path: "checks/mobile.png" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Switch color scheme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch color scheme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByText("Ask AI", { exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -170,6 +175,7 @@ test("recruiter checks experience, reviews named skills and opts into email", as
   await page.getByText("Send enquiry").click();
   await expect(page.locator("input:invalid")).toHaveCount(1);
   await page.getByRole("checkbox").check();
+  await page.locator("#follow-up").screenshot({ path: "checks/enquiry.png" });
   const request = page.waitForRequest("**/api/recruiter");
   await page.getByText("Send enquiry").click();
   const req = await request;

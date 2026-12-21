@@ -75,7 +75,7 @@ mark {
   right: 0;
   top: 0;
   background: color-mix(in srgb, var(--background) 84%, transparent);
-  backdrop-filter: blur(12px);
+
   border-bottom: 1px solid var(--border);
   z-index: 42;
   padding: 16px max(5vw, calc((100% - 1110px) / 2));
@@ -85,6 +85,14 @@ mark {
     13px "Geist Mono Variable",
     monospace;
   flex-wrap: nowrap;
+}
+.top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(12px);
+  pointer-events: none;
 }
 .brand {
   margin-right: auto;
@@ -99,7 +107,8 @@ summary {
   color: var(--accent);
 }
 .top button {
-  font-size: 20px;
+  font: inherit;
+  color: var(--accent);
 }
 .eyebrow,
 .health,
@@ -429,5 +438,17 @@ body:has(#jd:focus) .ask {
   .vai {
     bottom: 5px;
     height: 94dvh;
+  }
+}
+
+@media (max-width: 350px) {
+  .top {
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-theme * {
+    transform: none !important;
   }
 }

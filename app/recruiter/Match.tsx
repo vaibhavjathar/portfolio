@@ -129,7 +129,7 @@ export default function Match() {
           href="#follow-up"
           onClick={() => {
             const d = document.querySelector<HTMLDetailsElement>("#follow-up");
-            if (d) d.open = true;
+            if (d instanceof HTMLDetailsElement) d.open = true;
           }}
         >
           Contact Vaibhav ↑

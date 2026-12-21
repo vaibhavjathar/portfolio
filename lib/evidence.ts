@@ -147,7 +147,7 @@ export const evidence = [
     skills: workSkills[i],
     summary: e.bullets[0],
     details: [e.role, e.period, ...e.bullets.slice(1)].join(" "),
-    href: "/#experience",
+    href: "/#" + e.id,
   })),
 ];
 export const profile = {

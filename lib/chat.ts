@@ -89,6 +89,7 @@ export function prepare(history: Turn[], project?: string) {
       },
     ],
     sources: top.map((e) => ({
+      id: e.id,
       title: e.title,
       href: e.href,
       measure: studies[e.id]?.measure,

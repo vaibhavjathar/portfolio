@@ -452,3 +452,72 @@ body:has(#jd:focus) .ask {
     transform: none !important;
   }
 }
+
+.matrix-rain {
+  mask-image: radial-gradient(ellipse at center, transparent 10%, black 80%);
+}
+.matrix-rain::before,
+.matrix-rain::after {
+  content: "";
+  position: absolute;
+  inset: -540px 0 0;
+  background: url("/matrix.svg") repeat;
+  opacity: 0.15;
+  animation: rain 8s linear infinite;
+}
+.matrix-rain::after {
+  background-position: 10px 217px;
+  animation-duration: 14s;
+  opacity: 0.06;
+}
+@keyframes rain {
+  to {
+    transform: translateY(540px);
+  }
+}
+.project-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 24px #00ff4114;
+}
+.chain-sway {
+  transform-origin: top center;
+  animation: sway 3.4s ease-in-out infinite;
+}
+.chain-pull {
+  animation: pull 0.35s ease;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes pull {
+  50% {
+    transform: translateY(18px);
+  }
+}
+.ask:hover {
+  transform: scale(1.08);
+}
+.vai {
+  animation: open-chat 0.18s ease-out;
+}
+@keyframes open-chat {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-rain::before,
+  .matrix-rain::after,
+  .chain-sway,
+  .cursor {
+    animation: none;
+  }
+}

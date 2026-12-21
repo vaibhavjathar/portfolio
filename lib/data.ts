@@ -50,6 +50,7 @@ export const ABOUT = {
 
 export const EXPERIENCE = [
   {
+    id: "zycus",
     company: "Zycus",
     role: "AI Intern",
     period: "June 2026 – Present",
@@ -62,6 +63,7 @@ export const EXPERIENCE = [
     ],
   },
   {
+    id: "rises",
     company: "Rises Analytics Solutions Pvt Ltd",
     role: "Applied AI Intern",
     period: "May 2026 – June 2026",
@@ -73,6 +75,7 @@ export const EXPERIENCE = [
     ],
   },
   {
+    id: "savla",
     company: "Savla Associates",
     role: "Software Developer Intern",
     period: "June 2025 – July 2025",

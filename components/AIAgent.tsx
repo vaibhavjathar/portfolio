@@ -1,9 +1,8 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { prepare, reviewAnswer, type Turn } from "@/lib/chat";
-import { studies } from "@/lib/evidence";
+
+import type { Turn } from "@/lib/chat";
 
 const commands: Record<string, string> = {
   "/home": "/",
@@ -18,12 +17,12 @@ const commands: Record<string, string> = {
   "/iot": "/projects/iot-predictor",
 };
 type Message = Turn & {
-  sources?: { title: string; href: string; measure?: string }[];
+  sources?: { id: string; title: string; href: string; measure?: string }[];
 };
 export default function AIAgent({ useMLX }: { useMLX: boolean }) {
   const path = usePathname(),
     id = path.split("/")[2],
-    project = Object.hasOwn(studies, id) ? id : undefined;
+    project = path.startsWith("/projects/") && id ? id : undefined;
   const [open, toggle] = useState(false),
     [input, setInput] = useState(""),
     [history, setHistory] = useState<Message[]>([]);
@@ -224,6 +223,7 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
         if (!response.ok) throw Error(data.error);
         result = data;
       } else {
+        const { prepare, reviewAnswer } = await import("@/lib/chat");
         const {
           browserMessages: messages,
           subject,
@@ -257,7 +257,7 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
   }
   return (
     <>
-      <motion.button
+      <button
         className="ask fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
         ref={launch}
         style={{
@@ -265,8 +265,7 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
           color: "var(--ink)",
           boxShadow: "0 0 26px #00ff4130",
         }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
+
         aria-label={open ? "Minimize AI assistant" : "Open AI assistant"}
         aria-expanded={open}
         onClick={() => (open ? close() : toggle(true))}
@@ -289,158 +288,154 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
             }
           />
         </svg>
-      </motion.button>
-      <AnimatePresence>
-        {open && (
-          <motion.section
-            className="vai"
-            role="dialog"
-            aria-label="V.ai portfolio assistant"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 14 }}
-          >
-            <header className="vai-bar">
-              <span
-                className="rounded-full w-2 h-2"
-                style={{ background: loading ? "orange" : "var(--accent)" }}
-              />
-              <div>
-                <b>V.ai</b> · <strong>VAIBHAV’S AI</strong>
-                <br />
-                <small>
-                  {useMLX ? "Qwen 1.5B · Mac" : "Qwen 0.5B · Browser"}
-                </small>
-              </div>
-              <button
-                className="ml-auto"
-                disabled={!!loading || recording}
-                onClick={() => {
-                  setHistory([]);
-                  setInput("");
-                  warn("");
-                }}
-              >
-                Clear
-              </button>
-              <button aria-label="Close" className="text-xl" onClick={close}>
-                ×
-              </button>
-            </header>
-            <div className="vai-feed" ref={feed} aria-live="polite">
-              {!history.length && (
-                <>
-                  <p>
-                    Hi, I’m V.ai. Ask me about Vaibhav’s experience or how his
-                    projects work.
-                  </p>
-                  {(project
-                    ? ["Explain this project", "How was this tested?"]
-                    : [
-                        "What did Vaibhav build at Zycus?",
-                        "How does the email agent handle retries?",
-                        "How did the clinical agents work together?",
-                      ]
-                  ).map((q) => (
-                    <button
-                      key={q}
-                      className="suggestion"
-                      onClick={() => send(q)}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </>
-              )}
-              {history.map((msg, i) => (
-                <div
-                  key={i}
-                  className={msg.role === "user" ? "question" : "answer"}
-                >
-                  <span className="message-text">{msg.content}</span>
-                  {msg.sources?.[0]?.measure && (
-                    <blockquote className="mt-3 border-l-2 border-[var(--accent)] pl-3 text-xs leading-relaxed text-[var(--muted)]">
-                      <strong>Project test</strong>
-                      <br />
-                      {msg.sources[0].measure}
-                    </blockquote>
-                  )}
-                  {msg.sources && (
-                    <div className="row mt-3 text-xs">
-                      {msg.sources.map((s) => (
-                        <a key={s.href} href={s.href} onClick={close}>
-                          {s.title} ↗
-                        </a>
-                      ))}
-                      <button
-                        onClick={() => {
-                          if (!window.speechSynthesis)
-                            return warn("Audio playback unavailable.");
-                          speechSynthesis.cancel();
-                          speechSynthesis.speak(
-                            new SpeechSynthesisUtterance(msg.content),
-                          );
-                        }}
-                      >
-                        Read aloud
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-              {loading && <p role="status">{loading}</p>}
-              {error && <p role="alert">{error}</p>}
+      </button>
+
+      {open && (
+        <section
+          className="vai"
+          role="dialog"
+          aria-label="V.ai portfolio assistant"
+        >
+          <header className="vai-bar">
+            <span
+              className="rounded-full w-2 h-2"
+              style={{ background: loading ? "orange" : "var(--accent)" }}
+            />
+            <div>
+              <b>V.ai</b> · <strong>VAIBHAV’S AI</strong>
+              <br />
+              <small>
+                {useMLX ? "Qwen 1.5B · Mac" : "Qwen 0.5B · Browser"}
+              </small>
             </div>
-            {!enabled && (
-              <button
-                className="action px-4 text-left"
-                onClick={() => {
-                  enable(true);
-                  warn("");
-                  box.current?.focus();
-                }}
-              >
-                Enable local chat · ~540 MB on first question
-              </button>
-            )}
-            <div className="vai-notice">
-              Voice uses Whisper on this device (~70 MB first use). Review text
-              before sending. Type /help for shortcuts.
-            </div>
-            <form
-              className="vai-bar"
-              onSubmit={(e) => {
-                e.preventDefault();
-                send(input);
+            <button
+              className="ml-auto"
+              disabled={!!loading || recording}
+              onClick={() => {
+                setHistory([]);
+                setInput("");
+                warn("");
               }}
             >
-              <button
-                type="button"
-                disabled={!!loading}
-                onClick={listen}
-                className="action"
+              Clear
+            </button>
+            <button aria-label="Close" className="text-xl" onClick={close}>
+              ×
+            </button>
+          </header>
+          <div className="vai-feed" ref={feed} aria-live="polite">
+            {!history.length && (
+              <>
+                <p>
+                  Hi, I’m V.ai. Ask me about Vaibhav’s experience or how his
+                  projects work.
+                </p>
+                {(project
+                  ? ["Explain this project", "How was this tested?"]
+                  : [
+                      "What did Vaibhav build at Zycus?",
+                      "How does the email agent handle retries?",
+                      "How did the clinical agents work together?",
+                    ]
+                ).map((q) => (
+                  <button
+                    key={q}
+                    className="suggestion"
+                    onClick={() => send(q)}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </>
+            )}
+            {history.map((msg, i) => (
+              <div
+                key={i}
+                className={msg.role === "user" ? "question" : "answer"}
               >
-                {recording ? "Stop" : "Mic"}
-              </button>
-              <input
-                aria-label="Question"
-                maxLength={800}
-                ref={box}
-                placeholder="Ask about Vaibhav…"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-              />
-              <button
-                type="submit"
-                disabled={!!loading || recording || !input.trim()}
-                aria-label="Send question"
-              >
-                →
-              </button>
-            </form>
-          </motion.section>
-        )}
-      </AnimatePresence>
+                <span className="message-text">{msg.content}</span>
+                {msg.sources?.[0]?.measure && (
+                  <blockquote className="mt-3 border-l-2 border-[var(--accent)] pl-3 text-xs leading-relaxed text-[var(--muted)]">
+                    <strong>Project test</strong>
+                    <br />
+                    {msg.sources[0].measure}
+                  </blockquote>
+                )}
+                {msg.sources && (
+                  <div className="row mt-3 text-xs">
+                    {msg.sources.map((s) => (
+                      <a key={s.id} href={s.href} onClick={close}>
+                        {s.title} ↗
+                      </a>
+                    ))}
+                    <button
+                      onClick={() => {
+                        if (!window.speechSynthesis)
+                          return warn("Audio playback unavailable.");
+                        speechSynthesis.cancel();
+                        speechSynthesis.speak(
+                          new SpeechSynthesisUtterance(msg.content),
+                        );
+                      }}
+                    >
+                      Read aloud
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+            {loading && <p role="status">{loading}</p>}
+            {error && <p role="alert">{error}</p>}
+          </div>
+          {!enabled && (
+            <button
+              className="action px-4 text-left"
+              onClick={() => {
+                enable(true);
+                warn("");
+                box.current?.focus();
+              }}
+            >
+              Enable local chat · ~540 MB on first question
+            </button>
+          )}
+          <div className="vai-notice">
+            Voice uses Whisper on this device (~70 MB first use). Review text
+            before sending. Type /help for shortcuts.
+          </div>
+          <form
+            className="vai-bar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+          >
+            <button
+              type="button"
+              disabled={!!loading}
+              onClick={listen}
+              className="action"
+            >
+              {recording ? "Stop" : "Mic"}
+            </button>
+            <input
+              aria-label="Question"
+              maxLength={800}
+              ref={box}
+              placeholder="Ask about Vaibhav…"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+            <button
+              type="submit"
+              disabled={!!loading || recording || !input.trim()}
+              aria-label="Send question"
+            >
+              →
+            </button>
+          </form>
+        </section>
+      )}
     </>
   );
 }

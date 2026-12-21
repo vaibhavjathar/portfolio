@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { motion } from "framer-motion";
 
 const LINKS = 6;
 
@@ -71,7 +70,9 @@ export default function ThemeToggle() {
       <button
         className="mobile-ask"
         onClick={trigger}
-        aria-label="Switch color scheme"
+        aria-label={
+          isDark ? "Light · Switch color scheme" : "Dark · Switch color scheme"
+        }
       >
         {isDark ? "Light" : "Dark"}
       </button>
@@ -98,23 +99,8 @@ export default function ThemeToggle() {
           style={{ background: "var(--accent)", opacity: 0.4 }}
         />
 
-        {/* Pull y-motion wrapper */}
-        <motion.div
-          className="flex flex-col items-center"
-          animate={{ y: isPulling ? [0, 18, 0] : 0 }}
-          transition={{ duration: 0.35, ease: [0.33, 1, 0.68, 1] }}
-        >
-          {/* Sway rotation wrapper */}
-          <motion.div
-            className="flex flex-col items-center"
-            animate={{ rotate: isPulling ? 0 : [-3, 3, -3] }}
-            transition={
-              isPulling
-                ? { duration: 0.1 }
-                : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
-            }
-            style={{ transformOrigin: "top center" }}
-          >
+        <div className={isPulling ? "chain-pull" : ""}>
+          <div className="chain-sway flex flex-col items-center">
             {Array.from({ length: LINKS }).map((_, i) => {
               const isVertical = i % 2 === 0;
               return (
@@ -163,8 +149,8 @@ export default function ThemeToggle() {
                 opacity="0.5"
               />
             </svg>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* Mode label */}
         <p

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+
 import { OWNER } from "@/lib/data";
-import CircuitBackground from "@/components/backgrounds/CircuitBackground";
+import Decoration from "./Decoration";
 
 type FormState = {
   name: string;
@@ -50,14 +50,8 @@ export default function Contact() {
       id="contact"
       className="relative py-24 px-6 md:px-12 lg:px-20 max-w-4xl mx-auto overflow-hidden"
     >
-      <CircuitBackground />
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="mb-14"
-      >
+      <Decoration circuit />
+      <div className="mb-14">
         <p className="font-mono text-xs text-[var(--accent)] tracking-widest mb-3">
           CONTACT
         </p>
@@ -68,14 +62,11 @@ export default function Contact() {
           Open to AI/ML internships, full-time roles, and interesting
           collaborations.
         </p>
-      </motion.div>
+      </div>
 
-      <motion.form
+      <form
         onSubmit={handleSubmit}
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: 0.1 }}
+
         className="flex flex-col gap-4"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -139,13 +130,9 @@ export default function Contact() {
           </button>
 
           {status === "success" && (
-            <motion.span
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="font-mono text-sm text-[var(--accent)]"
-            >
+            <span className="font-mono text-sm text-[var(--accent)]">
               Message sent. I&apos;ll reply to your email.
-            </motion.span>
+            </span>
           )}
           {status === "error" && (
             <span className="font-mono text-sm text-red-400">
@@ -159,14 +146,10 @@ export default function Contact() {
             </span>
           )}
         </div>
-      </motion.form>
+      </form>
 
       {/* Social links */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: 0.2 }}
+      <div
         className="flex items-center gap-6 mt-12 pt-10 border-t"
         style={{ borderColor: "var(--border)" }}
       >
@@ -226,15 +209,9 @@ export default function Contact() {
           </svg>
           {OWNER.email}
         </a>
-      </motion.div>
+      </div>
       {/* Resume download */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-        className="mt-8"
-      >
+      <div className="mt-8">
         <a
           href="/Vaibhav_s_Resume.pdf"
           target="_blank"
@@ -271,7 +248,7 @@ export default function Contact() {
           </svg>
           All this in a doc →
         </a>
-      </motion.div>
+      </div>
     </section>
   );
 }

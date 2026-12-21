@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { ABOUT, OWNER } from "@/lib/data";
 
 export default function About() {
@@ -9,45 +6,30 @@ export default function About() {
       id="about"
       className="py-24 px-6 md:px-12 lg:px-20 max-w-5xl mx-auto"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="mb-14"
-      >
+      <div className="mb-14">
         <p className="font-mono text-xs text-[var(--accent)] tracking-widest mb-3">
           ABOUT
         </p>
         <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
           About Me
         </h2>
-      </motion.div>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
         {/* Paragraphs */}
         <div className="flex flex-col gap-6">
           {ABOUT.paragraphs.map((p, i) => (
-            <motion.p
+            <p
               key={i}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
+
               className="text-lg text-[var(--foreground)]/70 leading-relaxed"
             >
               {p}
-            </motion.p>
+            </p>
           ))}
 
           {/* The Specs */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-4"
-          >
+          <div className="mt-4">
             <h3 className="font-mono text-sm font-semibold text-[var(--accent)] mb-4 tracking-wider">
               THE SPECS
             </h3>
@@ -66,27 +48,19 @@ export default function About() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         </div>
 
         {/* Tech Stack */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
+        <div>
           <h3 className="font-mono text-sm font-semibold text-[var(--accent)] mb-6 tracking-wider">
             TECH STACK
           </h3>
           <ul className="flex flex-col gap-4">
-            {ABOUT.techStack.map((category, i) => (
-              <motion.li
+            {ABOUT.techStack.map((category) => (
+              <li
                 key={category.label}
-                initial={{ opacity: 0, x: 16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
+
                 className="flex flex-col gap-1 pb-4 border-b last:border-0"
                 style={{ borderColor: "var(--border)" }}
               >
@@ -96,10 +70,10 @@ export default function About() {
                 <span className="text-base text-[var(--foreground)]/70">
                   {category.items}
                 </span>
-              </motion.li>
+              </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

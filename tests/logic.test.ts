@@ -162,3 +162,12 @@ test("discard repeated generations and operations absent from project evidence",
     fact,
   );
 });
+
+test("employers sharing a section have distinct React source identities and anchors", () => {
+  const sources = prepare([
+    { role: "user", content: "Zycus Rises Analytics" },
+  ]).sources;
+  assert.equal(sources.length, 2);
+  assert.equal(new Set(sources.map((s) => s.id)).size, 2);
+  assert.deepEqual(sources.map((s) => s.href).sort(), ["/#rises", "/#zycus"]);
+});

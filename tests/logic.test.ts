@@ -227,3 +227,26 @@ test("medical model version punctuation cannot drop an employer or excuse invent
     example,
   );
 });
+
+test("credit the extension of the Zycus assistant to Vaibhav", () => {
+  const { evidenceText } = prepare([
+    { role: "user", content: "What did he do at Zycus?" },
+  ]);
+  const contribution =
+    "At Zycus, he extended the contract extraction assistant with two tools.";
+  assert.equal(
+    reviewAnswer(
+      "At Zycus, Vaibhav built a contract‑extraction assistant. " +
+        contribution,
+      evidenceText,
+    ),
+    contribution,
+  );
+  assert.equal(
+    reviewAnswer(
+      "At Zycus, he built two tools for the assistant.",
+      evidenceText,
+    ),
+    "At Zycus, he built two tools for the assistant.",
+  );
+});

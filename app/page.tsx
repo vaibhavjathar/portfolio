@@ -1,3 +1,4 @@
+import { PROJECTS, EXPERIENCE, BATTLE_LOG } from "@/lib/data";
 import Hero from "@/components/Hero";
 import Projects from "@/components/Projects";
 import About from "@/components/About";
@@ -14,7 +15,11 @@ export default function Home() {
       <About />
       <Experience />
       <BattleLog />
-      <Stats />
+      <Stats
+        projects={PROJECTS.length}
+        internships={EXPERIENCE.length}
+        certifications={BATTLE_LOG.certifications.length}
+      />
       <Contact />
       <footer className="pb-24 text-center">
         © {new Date().getFullYear()} Vaibhav Jathar

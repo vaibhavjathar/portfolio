@@ -311,6 +311,19 @@ test("hero fades into projects and recruiter cards adapt to available space", as
   ).toContain("linear-gradient");
   await page.evaluate(() => window.scrollTo(0, Math.round(innerHeight * 0.36)));
   await page.screenshot({ path: "checks/blend.png" });
+  const stats = page.getByRole("region", { name: "Portfolio in numbers" });
+  expect(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .some((entry) => entry.name.includes("/api/stats")),
+    ),
+  ).toBe(false);
+  await page.route("**/api/stats?summary=1", (route) =>
+    route.fulfill({ json: { repos: 42 } }),
+  );
+  await stats.scrollIntoViewIfNeeded();
+  await expect(stats.getByText("42", { exact: true })).toBeVisible();
 
   await page.goto("/recruiter");
   const grids = page.locator(".work-grid");

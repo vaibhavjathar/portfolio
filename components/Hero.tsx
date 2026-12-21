@@ -8,7 +8,7 @@ const roles = [
   "Backend Engineer",
   "Applied ML Engineer",
 ];
-export default function Hero() {
+function RotatingRole() {
   const [role, setRole] = useState(roles[0]);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -30,6 +30,18 @@ export default function Hero() {
     }
     return () => clearTimeout(timer);
   }, []);
+  return (
+    <div className="role">
+      <span aria-hidden="true">
+        {role}
+        <span className="cursor">▍</span>
+      </span>
+      <span className="sr-only">{OWNER.title}</span>
+    </div>
+  );
+}
+
+export default function Hero() {
   return (
     <section
       id="hero"
@@ -66,13 +78,7 @@ export default function Hero() {
           {OWNER.name}
           <span aria-hidden="true">.</span>
         </h1>
-        <div className="role">
-          <span aria-hidden="true">
-            {role}
-            <span className="cursor">▍</span>
-          </span>
-          <span className="sr-only">{OWNER.title}</span>
-        </div>
+        <RotatingRole />
         <p>
           I build AI agents and the systems behind them, from clinical decision
           support to reliable automation for enterprise teams.

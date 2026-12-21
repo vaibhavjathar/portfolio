@@ -60,10 +60,31 @@ export function prepare(history: Turn[], project?: string) {
     { role: "system", content: system },
     ...history
       .slice(-5)
-      .map((m) => ({ ...m, content: m.content.slice(0, 900) })),
+      .map((m) => ({
+        ...m,
+        content: m.content.slice(0, 900).replace(/<\|/g, ""),
+      })),
   ];
   return {
     messages,
+    // Small models follow short passages beside the question more reliably.
+    browserMessages: [
+      {
+        role: "system",
+        content:
+          "Answer about Vaibhav Jathar using only the supplied portfolio notes. If the answer is missing, say so.",
+      },
+      ...messages.slice(1, -1),
+      {
+        role: "user",
+        content: [
+          "Portfolio notes:",
+          facts || profile.summary,
+          "Question: " + messages.at(-1)!.content,
+          "Use specific technical details from the notes to answer in two sentences.",
+        ].join("\n"),
+      },
+    ],
     sources: top.map((e) => ({ title: e.title, href: e.href })),
   };
 }

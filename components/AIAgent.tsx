@@ -198,7 +198,7 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
     }
     if (!enabled) {
       setInput(q);
-      warn("Enable local chat below to generate an answer.");
+      warn("Your question is ready. Enable the model below, then press Send.");
       return;
     }
     warn("");
@@ -207,12 +207,10 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
     const next: Message[] = [...history, { role: "user", content: q }];
     setHistory(next);
     try {
-      const turns = next
-        .slice(-6)
-        .map(({ role, content }) => ({
-          role,
-          content: content.slice(0, 1600),
-        }));
+      const turns = next.slice(-6).map(({ role, content }) => ({
+        role,
+        content: content.slice(0, 1600),
+      }));
       let result: { text: string; sources: Message["sources"] };
       if (useMLX) {
         const response = await fetch("/api/chat", {
@@ -224,7 +222,7 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
         if (!response.ok) throw Error(data.error);
         result = data;
       } else {
-        const { messages, sources } = prepare(turns, project);
+        const { browserMessages: messages, sources } = prepare(turns, project);
         result = { text: await infer({ messages }, "Thinking…"), sources };
       }
       if (!result.text) throw Error("No answer generated. Try rephrasing.");

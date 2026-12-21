@@ -27,12 +27,16 @@ test("home and mobile recruiter path keep role text local", async ({
   await page.getByText("Ask AI", { exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
-  await page.getByText("Clear", { exact: true }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Clear", exact: true })
+    .click();
   await expect(page.locator("#jd")).toHaveValue("");
   expect(sent.some((s) => s.includes("PRIVATE123"))).toBe(false);
   expect(errors).toEqual([]);
@@ -70,10 +74,11 @@ test("assistant, keyboard navigation, theme", async ({ page }) => {
     "Explain this project",
   );
   await expect(
-    page.getByText("Enable local chat", { exact: false }),
+    page.getByRole("button", { name: /Enable local chat/ }),
   ).toBeVisible();
   await page.screenshot({ path: "checks/chat.png" });
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.keyboard.press("Control+k");
   await page.getByLabel("Question", { exact: true }).fill("/recruiter");
   await page.keyboard.press("Enter");
@@ -177,7 +182,10 @@ test("recruiter checks experience, reviews named skills and opts into email", as
   await expect(page.getByText("Open your mail app")).toBeVisible();
   await input.fill("Senior engineer in OpenCV, Swift, Apple Vision and SQLite");
   await expect(top).toContainText("Drone Security");
-  await page.getByText("Clear", { exact: true }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Clear", exact: true })
+    .click();
   await expect(page.locator("#follow-up")).toHaveCount(0);
 });
 test("rejects forged or unsolicited recruiter payloads", async ({
@@ -244,5 +252,9 @@ test("real browser Qwen and Whisper inference", async ({ browser }) => {
     .waitFor({ timeout: 200000 });
   await expect(page.locator(".vai .answer")).toBeVisible();
   console.log("Generated", await page.locator(".vai .answer").innerText());
+  await expect(page.locator(".vai .answer")).toContainText(
+    /postgres|job|idempoten|delivery key/i,
+  );
+  await expect(page.locator(".vai .answer")).not.toContainText(/^assistant\b/i);
   await page.screenshot({ path: "checks/inference.png" });
 });

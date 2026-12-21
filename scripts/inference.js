@@ -39,17 +39,22 @@ self.onmessage = async ({ data }) => {
         },
       );
       self.postMessage({ progress: 100 });
-      const result = await generator(data.messages, {
+      const prompt =
+        data.messages
+          .map(
+            ({ role, content }) =>
+              `<|im_start|>${role}\n${content}<|im_end|>\n`,
+          )
+          .join("") + "<|im_start|>assistant\n";
+      const result = await generator(prompt, {
         max_new_tokens: 145,
-        do_sample: true,
-        temperature: 0.36,
-        top_p: 0.9,
+        do_sample: false,
         repetition_penalty: 1.08,
         return_full_text: false,
       });
       const answer = result[0].generated_text;
       self.postMessage({
-        text: typeof answer === "string" ? answer : answer.at(-1).content,
+        text: answer.replace(/^\s*assistant\b\s*:?\s*/i, ""),
       });
     }
   } catch (error) {

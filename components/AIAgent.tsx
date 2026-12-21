@@ -224,12 +224,13 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
       } else {
         const {
           browserMessages: messages,
+          subject,
           sources,
           evidenceText,
         } = prepare(turns, project);
         result = {
           text: reviewAnswer(
-            await infer({ messages }, "Thinking…"),
+            await infer({ messages, subject }, "Thinking…"),
             evidenceText,
           ),
           sources,

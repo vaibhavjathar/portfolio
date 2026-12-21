@@ -18,7 +18,7 @@ export default function ThemeToggle() {
     const toLight = isDark;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.dataset.theme = toLight ? "light" : "dark";
-      setIsDark(toLight);
+      setIsDark(!toLight);
       return;
     }
     setIsPulling(true);

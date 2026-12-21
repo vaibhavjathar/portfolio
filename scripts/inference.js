@@ -45,7 +45,9 @@ self.onmessage = async ({ data }) => {
             ({ role, content }) =>
               `<|im_start|>${role}\n${content}<|im_end|>\n`,
           )
-          .join("") + "<|im_start|>assistant\n";
+          .join("") +
+        "<|im_start|>assistant\n" +
+        data.subject;
       const result = await generator(prompt, {
         max_new_tokens: 145,
         do_sample: false,
@@ -54,7 +56,9 @@ self.onmessage = async ({ data }) => {
       });
       const answer = result[0].generated_text;
       self.postMessage({
-        text: answer.replace(/^\s*assistant\b\s*:?\s*/i, ""),
+        text: (data.subject + " " + answer.trim())
+          .trim()
+          .replace(/^\s*assistant\b\s*:?\s*/i, ""),
       });
     }
   } catch (error) {

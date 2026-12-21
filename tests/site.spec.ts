@@ -262,5 +262,8 @@ test("real browser Qwen and Whisper inference", async ({ browser }) => {
     /postgres|job|idempoten|delivery key/i,
   );
   await expect(page.locator(".vai .answer")).not.toContainText(/^assistant\b/i);
+  await expect(page.locator(".vai .answer")).not.toContainText(
+    /not provided|does not mention|cannot be summarized/i,
+  );
   await page.screenshot({ path: "checks/inference.png" });
 });

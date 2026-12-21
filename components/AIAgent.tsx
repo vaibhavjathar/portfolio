@@ -19,14 +19,21 @@ const commands: Record<string, string> = {
 type Message = Turn & {
   sources?: { id: string; title: string; href: string; measure?: string }[];
 };
-export default function AIAgent({ useMLX }: { useMLX: boolean }) {
+export default function AIAgent({
+  useMLX,
+  hosted,
+}: {
+  useMLX: boolean;
+  hosted: boolean;
+}) {
   const path = usePathname(),
     id = path.split("/")[2],
     project = path.startsWith("/projects/") && id ? id : undefined;
   const [open, toggle] = useState(false),
     [input, setInput] = useState(""),
     [history, setHistory] = useState<Message[]>([]);
-  const [enabled, enable] = useState(useMLX),
+  const [offline, setOffline] = useState(false),
+    [enabled, enable] = useState(useMLX || hosted),
     [loading, status] = useState(""),
     [error, warn] = useState(""),
     [recording, record] = useState(false);
@@ -213,7 +220,7 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
         content: content.slice(0, 1600),
       }));
       let result: { text: string; sources: Message["sources"] };
-      if (useMLX) {
+      if ((useMLX || hosted) && !offline) {
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -305,7 +312,13 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
               <b>V.ai</b> · <strong>VAIBHAV’S AI</strong>
               <br />
               <small>
-                {useMLX ? "Qwen 1.5B · Mac" : "Qwen 0.5B · Browser"}
+                {offline
+                  ? "Qwen 0.5B · Browser"
+                  : useMLX
+                    ? "Qwen3 4B · Mac"
+                    : hosted
+                      ? "GPT-OSS 120B · Groq"
+                      : "Qwen 0.5B · Browser"}
               </small>
             </div>
             <button
@@ -400,6 +413,29 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
             </button>
           )}
           <div className="vai-notice">
+            {hosted && !offline && (
+              <>Chat messages go to Groq. Leave private information out. </>
+            )}
+            {(useMLX || hosted) && (
+              <button
+                className="action"
+                type="button"
+                disabled={!!loading || recording}
+                onClick={() => {
+                  setOffline(!offline);
+                  enable(offline);
+                  setHistory([]);
+                  warn("");
+                  setInput("");
+                }}
+              >
+                {offline
+                  ? "Return to " + (useMLX ? "Mac" : "Groq")
+                  : "Use browser AI"}{" "}
+                · clears chat
+              </button>
+            )}
+            <br />
             Voice uses Whisper on this device (~70 MB first use). Review text
             before sending. Type /help for shortcuts.
           </div>

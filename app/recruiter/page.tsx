@@ -16,6 +16,11 @@ export default function Page() {
       <p>
         {EXPERIENCE[0].role} at Zycus · {OWNER.education}
       </p>
+      <p>
+        I build AI systems that people can inspect and control. My work spans
+        permission checks for enterprise assistants, clinical decision support
+        and fault recovery in backend services.
+      </p>
       <div className="row my-6">
         <a className="btn" href="/Vaibhav_s_Resume.pdf" download>
           Download résumé

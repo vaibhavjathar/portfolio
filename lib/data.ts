@@ -56,10 +56,10 @@ export const EXPERIENCE = [
     period: "June 2026 – Present",
     location: "Mumbai, Maharashtra (Hybrid)",
     bullets: [
-      "Added two tools to a Gemini assistant for a multi-tenant contract application, bringing the total to 21. Users can inspect extraction jobs and confirm changes in one conversation.",
+      "Extended a Gemini assistant for contract extraction with two new tools, bringing the total to 21. Teams can check a job, review a proposed change and approve it in the same conversation.",
       "Separated read-only tools from operations that modify data. Required a single-use approval token that expires after 15 minutes. Verified that requests without confirmation could not write to the database.",
       "Unified audit events across the application and all 21 tools so reviewers can trace a change back to a user or agent. Added automatic credential redaction.",
-      "Aligned role checks across the interface and backend and corrected how file transfers enforce tenant boundaries.",
+      "Aligned role-based access checks in the UI and backend so both enforce the same permissions. Corrected tenant isolation in the file transfer workflow.",
     ],
   },
   {
@@ -69,9 +69,9 @@ export const EXPERIENCE = [
     period: "May 2026 – June 2026",
     location: "Pune, Maharashtra (Remote)",
     bullets: [
-      "Built a multi-agent clinical decision support system. Each agent assessed a distinct part of the case and verified its findings before the system combined them into one assessment for clinician review.",
+      "Developed a multi-agent clinical decision support system (CDSS). Specialist agents evaluated separate parts of a case, checked their findings and combined them into a single assessment for clinician review.",
       "Integrated a PyTorch DenseNet121 model with FastAPI and React to flag 14 chest X-ray findings and prioritize studies by model confidence.",
-      "Extended OHIF Viewer with voice dictation and Llama-generated report drafts. Clinicians could review the draft beside the DICOM study and export a structured report.",
+      "Extended OHIF Viewer to display draft reports alongside DICOM images. Llama generated structured drafts for triage, risk, assessment and planning. Clinicians could dictate edits and export a DICOM Structured Report.",
     ],
   },
   {
@@ -81,8 +81,9 @@ export const EXPERIENCE = [
     period: "June 2025 – July 2025",
     location: "Pune, Maharashtra (Remote)",
     bullets: [
-      "Worked with senior associates to turn their life insurance quoting process into a Firebase calculator. Automating preliminary quotes saved the team an estimated six hours per week.",
-      "Built and deployed the firm’s first responsive website with Next.js and Tailwind CSS, giving prospective clients a direct way to request a consultation.",
+      "Automated preliminary life insurance quotes with a Firebase-backed calculator. Senior associates saved an estimated six hours a week on routine consultations.",
+      "Translated the quoting steps used by senior associates into calculator inputs and an initial policy estimate for prospective clients.",
+      "Built and deployed the firm’s first responsive website with Next.js and Tailwind CSS. Prospective clients could explore services and submit enquiries from a phone or desktop.",
     ],
   },
 ];
@@ -143,7 +144,7 @@ export const PROJECTS: Project[] = [
     id: "email-agent",
     title: "AI Support Orchestrator",
     description:
-      "A support inbox that checks drafts against policy and waits for human approval. Twelve concurrent submissions with one delivery key produced a single PostgreSQL job in testing.",
+      "Built a FastAPI service that turns support emails into policy-backed drafts. LangGraph saves the review state so a human can edit, approve or reject a reply after a restart.",
     tags: [
       "Python",
       "FastAPI",
@@ -167,7 +168,7 @@ export const PROJECTS: Project[] = [
     id: "drone-security",
     title: "Drone Security Analyst",
     description:
-      "A local video reviewer that ties observations to source frames. A companion telemetry service checks five anomaly conditions and restores per-device history after restarts.",
+      "Built an on-device video review pipeline with OpenCV, Swift and Apple Vision. Reviewers can trace observations to individual frames and inspect telemetry anomalies without sending footage to a cloud model.",
     tags: [
       "Python",
       "FastAPI",
@@ -186,7 +187,7 @@ export const PROJECTS: Project[] = [
     id: "iot-predictor",
     title: "Wearable Function Predictor",
     description:
-      "An offline classifier that maps requests to 70 wearable SDK functions. It rejects conflicting actions and multiple targets before returning a function name.",
+      "Trained an offline classifier to map natural-language commands to 70 wearable SDK functions. It ranks candidate functions and declines ambiguous commands before any device action.",
     tags: [
       "Python",
       "scikit-learn",

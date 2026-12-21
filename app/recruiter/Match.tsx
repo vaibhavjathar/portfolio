@@ -13,6 +13,12 @@ export default function Match() {
     record((old) => (old.includes(id) ? old : [...old, id]));
   }
   const { skills, matches, gaps } = matchRole(value);
+  const work = value.trim()
+    ? matches
+    : [
+        ...evidence.filter((e) => e.kind === "Experience"),
+        ...evidence.filter((e) => e.kind === "Project"),
+      ].map((e) => ({ ...e, hits: e.skills }));
   return (
     <>
       <section className="panel">
@@ -69,60 +75,77 @@ export default function Match() {
             )}
           </>
         ) : (
-          <h2>Selected work</h2>
+          <>
+            <h2>Work experience</h2>
+            <p className="muted">
+              Three internships across enterprise AI, healthcare and financial
+              services. <a href="#project-list">Jump to projects ↓</a>
+            </p>
+          </>
         )}
       </div>
       {skills.length > 0 && (
         <Enquiry key={skills.join(",")} skills={skills} viewed={viewed} />
       )}
-      {(value.trim()
-        ? matches
-        : evidence
-            .filter((e) => e.kind === "Experience" || studies[e.id])
-            .map((e) => ({ ...e, hits: e.skills }))
-      ).map((item) => (
-        <article
-          className="panel"
-          key={item.id}
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("a")) opened(item.id);
-          }}
-        >
-          <p className="eyebrow">{item.kind}</p>
-          <h3>
-            <a href={item.href} target="_blank" rel="noreferrer">
-              {item.title} ↗
-            </a>
-          </h3>
-          <div className="row">
-            {item.hits.map((s) => (
-              <mark key={s}>{s}</mark>
-            ))}
-          </div>
-          <p>{item.summary}</p>
-          {item.details && (
-            <details
-              onToggle={(e) => {
-                if (e.currentTarget.open) opened(item.id);
-              }}
-            >
-              <summary>Implementation details</summary>
-              <p>{item.details}</p>
-            </details>
-          )}
-          <div className="row">
-            {studies[item.id]?.files.map((f) => (
-              <a
-                key={f}
-                href={source(item.id, f)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {f} ↗
+      {work.map((item, index) => (
+        <div key={item.id}>
+          {!value.trim() &&
+            item.kind === "Project" &&
+            work[index - 1]?.kind !== "Project" && (
+              <h2 id="project-list">Projects</h2>
+            )}
+          <article
+            className="panel"
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest("a")) opened(item.id);
+            }}
+          >
+            <p className="eyebrow">{item.attribution}</p>
+            <h3>
+              <a href={item.href} target="_blank" rel="noreferrer">
+                {item.title} ↗
               </a>
-            ))}
-          </div>
-        </article>
+            </h3>
+            <div className="row">
+              {item.hits.map((s) => (
+                <mark key={s}>{s}</mark>
+              ))}
+            </div>
+            <p>{item.summary}</p>
+            <p className="border-l-2 border-[var(--accent)] pl-4">
+              {studies[item.id]?.measure ?? item.points[0]}
+            </p>
+            {(item.points.length > 1 || studies[item.id]) && (
+              <details
+                onToggle={(e) => {
+                  if (e.currentTarget.open) opened(item.id);
+                }}
+              >
+                <summary>Implementation details</summary>
+                <ul className="list-disc space-y-3 mt-4 pl-5 leading-relaxed">
+                  {item.points.slice(studies[item.id] ? 0 : 1).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                {studies[item.id] && (
+                  <p className="muted">{studies[item.id].tradeoff}</p>
+                )}
+              </details>
+            )}
+            <div className="row">
+              {studies[item.id]?.files.map((f) => (
+                <a
+                  key={f}
+                  href={source(item.id, f)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {f} ↗
+                </a>
+              ))}
+            </div>
+          </article>
+        </div>
       ))}
       {skills.length > 0 && (
         <a

@@ -36,46 +36,65 @@ export default function Hero() {
       className="relative min-h-svh grid place-items-center text-center px-5 overflow-hidden"
     >
       <MatrixRain />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 55% at 50% 50%,rgba(0,255,65,0.065),transparent 80%)",
-        }}
-      />
-      <div className="relative flex flex-col items-center gap-6">
-        <h1 className="text-6xl md:text-8xl font-bold tracking-tight">
+      <svg
+        className="horizon"
+        aria-hidden="true"
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth=".85"
+      >
+        {Array.from({ length: 29 }, (_, i) => (
+          <path
+            key={i}
+            strokeDasharray={i % 7 === 0 ? undefined : "1 4"}
+            strokeLinecap="round"
+            d={`M-10 ${42 + i * 7} C260 ${-100 + i * 15} 410 ${263 - i * 2} 726 ${201 + i * 3} S1170 ${-116 + i * 15} 1450 ${26 + i * 6}`}
+            opacity={0.86 - i * 0.024}
+          />
+        ))}
+      </svg>
+      <div className="hero-copy">
+        <div className="availability">
+          <i />
+          Open to AI &amp; backend roles
+        </div>
+        <h1>
           {OWNER.name}
+          <span aria-hidden="true">.</span>
         </h1>
-        <div className="font-mono text-[var(--accent)] text-base sm:text-2xl min-h-12 sm:min-h-8 grid place-items-center">
+        <div className="role">
           <span aria-hidden="true">
             {role}
-            <span className="cursor">|</span>
+            <span className="cursor">▍</span>
           </span>
           <span className="sr-only">{OWNER.title}</span>
         </div>
-        <p className="text-sm font-mono text-[var(--muted)]">
-          Secure AI agents · Reliable APIs · Distributed systems
+        <p>
+          I build AI agents and the systems behind them, from clinical decision
+          support to reliable automation for enterprise teams.
         </p>
-        <div className="row justify-center mt-3">
+        <div className="row justify-center">
           <a className="btn primary" href="#projects">
-            View Systems
+            View projects <span aria-hidden="true">↓</span>
           </a>
           <a className="btn" href="#contact">
-            Get in Touch
+            Get in touch <span aria-hidden="true">↗</span>
           </a>
         </div>
-        <a className="text-sm font-mono text-[var(--accent)]" href="/recruiter">
-          Recruiter mode ↗
-        </a>
+        <div className="hero-links">
+          <a href={OWNER.github} target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+          <a href={OWNER.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn ↗
+          </a>
+          <a href="/Vaibhav_s_Resume.pdf" download>
+            Résumé ↓
+          </a>
+        </div>
       </div>
-      <a
-        className="absolute bottom-9 font-mono text-xs tracking-widest text-[var(--muted)]"
-        href="#projects"
-      >
-        SCROLL
-        <br />⌄
-      </a>
     </section>
   );
 }

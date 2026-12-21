@@ -159,7 +159,7 @@ export default function ThemeToggle() {
             writingMode: "vertical-rl",
             transform: "rotate(180deg)",
             color: "var(--foreground)",
-            opacity: 0.3,
+            opacity: 0.75,
           }}
         >
           {isDark ? "DARK" : "LIGHT"}

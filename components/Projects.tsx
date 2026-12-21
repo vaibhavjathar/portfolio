@@ -14,7 +14,7 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[0] }) {
     >
       {/* Thumbnail */}
       <div
-        className="h-32 flex items-center justify-center p-4 border-b"
+        className="art h-40 flex items-center justify-center p-4 border-b"
         style={{ borderColor: "var(--border)" }}
       >
         <Decoration thumbnail={project.thumbnail} />
@@ -23,7 +23,7 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[0] }) {
       {/* Content */}
       <div className="flex flex-col flex-1 p-5 gap-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-mono text-sm font-semibold text-[var(--foreground)] leading-tight">
+          <h3 className="text-xl tracking-tight font-semibold text-[var(--foreground)] leading-tight">
             {project.title}
           </h3>
           {project.featured && (
@@ -36,20 +36,20 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[0] }) {
           )}
         </div>
 
-        <p className="text-sm text-[var(--foreground)]/60 leading-relaxed flex-1">
+        <p className="text-base text-[var(--muted)] leading-relaxed flex-1">
           {project.description}
         </p>
 
         {/* Tags */}
         <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
+          {project.tags.slice(0, 5).map((tag) => (
             <span
               key={tag}
-              className="text-[10px] font-mono px-2 py-0.5 rounded-sm border"
+              className="text-xs font-mono px-2 py-0.5 rounded-sm border"
               style={{
                 borderColor: "var(--border)",
                 color: "var(--foreground)",
-                opacity: 0.6,
+                opacity: 0.82,
               }}
             >
               {tag}
@@ -58,7 +58,7 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[0] }) {
         </div>
 
         {project.featured && (
-          <a className="btn" href={"/projects/" + project.id}>
+          <a className="btn case-link" href={"/projects/" + project.id}>
             Case study & demo →
           </a>
         )}
@@ -100,10 +100,18 @@ export default function Projects() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {PROJECTS.map((project) => (
+        {PROJECTS.filter((p) => p.featured).map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </div>
+      <details className="more-projects">
+        <summary>Explore six more projects</summary>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {PROJECTS.filter((p) => !p.featured).map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      </details>
     </section>
   );
 }

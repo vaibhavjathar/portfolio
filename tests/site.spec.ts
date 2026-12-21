@@ -266,3 +266,30 @@ test("real browser Qwen and Whisper inference", async ({ browser }) => {
   await expect(page.locator(".vai blockquote")).toContainText("12 submissions");
   await page.screenshot({ path: "checks/inference.png" });
 });
+
+test("mobile navigation, favicon and recruiter evidence", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.screenshot({ path: "checks/mobile-home.png" });
+  const icon = await page
+    .locator('link[rel=icon][type="image/svg+xml"]')
+    .first()
+    .getAttribute("href");
+  expect(icon).toBeTruthy();
+  expect((await page.request.get(icon!)).ok()).toBeTruthy();
+  await page.getByRole("button", { name: "Navigation menu" }).click();
+  await page.getByRole("link", { name: "Experience", exact: true }).click();
+  await expect(page).toHaveURL(/#experience/);
+  await expect(page.locator("#zycus")).toBeInViewport();
+  await page.goto("/recruiter");
+  await expect(page.locator("article")).toHaveCount(12);
+  await expect(page.locator("article").first()).toContainText("15 minutes");
+  await page.locator("article").first().locator("summary").click();
+  await expect(page.locator("article").first()).toContainText(
+    "tenant isolation",
+  );
+  await expect(page.getByText(/DenseNet121/).first()).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.locator("article").first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "checks/experience.png" });
+});

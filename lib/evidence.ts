@@ -110,6 +110,7 @@ const workSkills = [
     "Gemini",
     "RBAC",
     "Audit logging",
+    "Tenant isolation",
     "Tool calling",
     "Multi-tenant SaaS",
     "Human-in-the-loop",
@@ -123,20 +124,58 @@ const workSkills = [
     "CDSS",
     "Multi-agent systems",
     "OHIF",
+    "DenseNet121",
+    "Llama",
     "Groq",
     "Computer Vision",
   ],
   ["Next.js", "Tailwind CSS", "Firebase"],
 ];
+const engineering: Record<string, string[]> = {
+  "email-agent": [
+    "PostgreSQL ties a delivery key to one job. Repeated requests return that job, while a different payload with the same key triggers a conflict.",
+    "Workers lease jobs and skip locked rows. RabbitMQ can wake workers and Redis suppresses duplicate notifications. The database retains job state.",
+    "Reciprocal rank fusion combines keyword and character search results. Checks flag unsupported amounts, percentages and deadlines for human review.",
+  ],
+  "drone-security": [
+    "OpenCV samples up to eight frames per clip. A Swift helper runs Apple Vision locally to produce labels for each image.",
+    "Qwen selects evidence IDs. The application discards unknown IDs and builds observations from the matching labels so reviewers can check each claim against its source.",
+    "FastAPI validates the ordering of telemetry readings per device and flags five anomaly conditions. SQLite checkpoints preserve history across restarts.",
+  ],
+  "iot-predictor": [
+    "Character TF-IDF features encode three- to five-character sequences. A scikit-learn logistic regression classifier ranks the three most likely functions.",
+    "The classifier rejects negation, competing targets, a top score below 0.32 or a gap below 0.13 between the two best candidates. It returns a function name without executing it.",
+  ],
+  "federated-rl": [
+    "Each client trains locally on its own traffic. Clients share policy updates so the group can learn an anomaly response policy while keeping raw records on each client.",
+  ],
+  fairshare: [
+    "Gemini reads bill photos. The application consolidates who owes whom and uses Convex to keep group balances synchronized as members record expenses.",
+  ],
+  resumeiq: [
+    "A React and TypeScript interface connects a résumé upload to job-specific feedback. Puter.js handles sign-in and storage for the uploaded files.",
+  ],
+  connective: [
+    "Built a React interface for business discovery backed by Node.js and MongoDB. The workflow connects entrepreneurs and vendors with prospective business partners.",
+  ],
+  "tech-titans": [
+    "Used an OpenCV Haar cascade in two Python pipelines, one for individual photos and one for consecutive frames from a webcam. Both support multiple faces.",
+  ],
+  "stud-studies": [
+    "Organized chapter videos by subject and grade in a static HTML and CSS site. Students can go directly to the chapter they need.",
+  ],
+};
 export const evidence = [
   ...PROJECTS.map((p) => ({
     title: p.title,
     id: p.id,
     kind: "Project",
     skills: p.tags,
+    attribution: studies[p.id] ? "Featured project" : "Project",
+    points: engineering[p.id] ?? [],
     summary: p.description,
     details:
-      (studies[p.id]?.stages.map((s) => s[1]).join(" ") ?? "") +
+      (engineering[p.id]?.join(" ") ?? "") +
       (studies[p.id] ? " " + studies[p.id].measure : ""),
     href: p.featured ? "/projects/" + p.id : p.github,
   })),
@@ -145,6 +184,8 @@ export const evidence = [
     id: "job-" + i,
     kind: "Experience",
     skills: workSkills[i],
+    attribution: e.role + " · " + e.period + " · " + e.location,
+    points: e.bullets.slice(1),
     summary: e.bullets[0],
     details: [e.role, e.period, ...e.bullets.slice(1)].join(" "),
     href: "/#" + e.id,
@@ -168,6 +209,7 @@ export const profile = {
 
 const aliases: Record<string, string[]> = {
   "Multi-agent systems": ["multi agent", "multi-agent orchestration"],
+  CDSS: ["clinical decision support", "clinical decision support system"],
   "Human-in-the-loop": ["HITL", "human approval"],
   "Tool calling": ["function calling"],
   Kubernetes: ["k8s"],

@@ -58,7 +58,7 @@ export default function Contact() {
         <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
           Get in Touch
         </h2>
-        <p className="mt-4 text-[var(--foreground)]/50 text-sm font-mono">
+        <p className="mt-4 text-[var(--muted)] text-sm font-mono">
           Open to AI/ML internships, full-time roles, and interesting
           collaborations.
         </p>

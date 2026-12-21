@@ -41,7 +41,7 @@ export default function About() {
                 ["Currently", OWNER.seeking],
               ].map(([label, value]) => (
                 <li key={label} className="flex gap-3 text-base font-mono">
-                  <span className="text-[var(--foreground)]/40 min-w-[90px]">
+                  <span className="text-[var(--muted)] min-w-[90px]">
                     {label}
                   </span>
                   <span className="text-[var(--foreground)]/80">{value}</span>

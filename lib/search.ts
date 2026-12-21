@@ -1,13 +1,13 @@
 import { evidence, profile } from "./evidence";
 const corpus = [...evidence, profile];
-const terms = (s: string) =>
+export const terms = (s: string) =>
   s
     .toLowerCase()
     .match(/[a-z0-9]+/g)
     ?.filter(
       (t) =>
         t.length > 2 &&
-        !" the what how about are for did tell can and does why you with this that project explain vaibhav his ".includes(
+        !" the what how about are for did tell can and does why you with this that project explain vaibhav his from who which built does have experience where tell about what work work at ".includes(
           " " + t + " ",
         ),
     ) ?? [];

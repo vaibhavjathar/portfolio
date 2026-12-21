@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
+import localFont from "next/font/local";
 import "./globals.css";
 import { OWNER } from "@/lib/data";
 import Navigation from "@/components/Navigation";
 import AIAgent from "@/components/AIAgent";
 import { site } from "@/lib/site";
+const sans = localFont({
+  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--geist",
+});
+const mono = localFont({
+  src: "../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--code",
+});
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: {
@@ -20,7 +29,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={sans.variable + " " + mono.variable}>
       <body className="antialiased">
         <script
           type="application/ld+json"
@@ -36,9 +45,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             }),
           }}
         />
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <Navigation />
-        {children}
+        <div id="main-content" tabIndex={-1}>
+          {children}
+        </div>
         <AIAgent
+          hosted={Boolean(
+            process.env.VERCEL && process.env.GROQ_API_KEY?.trim(),
+          )}
           useMLX={Boolean(
             !process.env.VERCEL &&
             process.env.PORTFOLIO_MLX_PYTHON &&

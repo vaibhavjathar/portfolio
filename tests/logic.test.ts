@@ -171,3 +171,28 @@ test("employers sharing a section have distinct React source identities and anch
   assert.equal(new Set(sources.map((s) => s.id)).size, 2);
   assert.deepEqual(sources.map((s) => s.href).sort(), ["/#rises", "/#zycus"]);
 });
+test("chat distinguishes employment, project and follow-up questions", () => {
+  const run = (...queries: string[]) =>
+    prepare(queries.map((content) => ({ role: "user" as const, content })));
+  const employers = run("Walk me through his internships").sources;
+  assert.deepEqual(
+    employers.map((e) => e.href),
+    ["/#zycus", "/#rises", "/#savla"],
+  );
+  assert.equal(new Set(employers.map((e) => e.id)).size, 3);
+  assert.deepEqual(
+    run("Tell me about Rises Analytics", "What about Savla?").sources.map(
+      (e) => e.href,
+    ),
+    ["/#savla"],
+  );
+  assert.match(
+    run("How did the drone project work?", "How was it tested?").evidenceText,
+    /1,501/,
+  );
+  assert.match(
+    run("Which projects has he built?").evidenceText,
+    /Wearable Function/,
+  );
+  assert.match(run("What skills does he have?").evidenceText, /LangGraph/);
+});

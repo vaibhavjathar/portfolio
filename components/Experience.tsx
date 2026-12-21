@@ -53,11 +53,11 @@ export default function Experience() {
                     {job.role}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="font-mono text-xs text-[var(--foreground)]/50">
+                <div className="sm:text-right">
+                  <p className="font-mono text-xs text-[var(--muted)]">
                     {job.period}
                   </p>
-                  <p className="font-mono text-xs text-[var(--foreground)]/40">
+                  <p className="font-mono text-xs text-[var(--muted)]">
                     {job.location}
                   </p>
                 </div>

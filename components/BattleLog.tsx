@@ -11,7 +11,7 @@ export default function BattleLog() {
           EARNED
         </p>
         <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-          Battle Log
+          Credentials & leadership
         </h2>
       </div>
 
@@ -36,7 +36,7 @@ export default function BattleLog() {
                   <p className="font-semibold text-base leading-snug">
                     {cert.title}
                   </p>
-                  <p className="font-mono text-sm text-[var(--foreground)]/50">
+                  <p className="font-mono text-sm text-[var(--muted)]">
                     {cert.issuer}
                   </p>
                   <p className="font-mono text-sm text-[var(--accent)]/70">

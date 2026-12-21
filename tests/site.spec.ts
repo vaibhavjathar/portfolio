@@ -293,3 +293,59 @@ test("mobile navigation, favicon and recruiter evidence", async ({ page }) => {
   await page.locator("article").first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: "checks/experience.png" });
 });
+
+test("hero fades into projects and recruiter cards adapt to available space", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.goto("/");
+  const layer = page.locator(".hero-atmosphere");
+  const boundary = await page
+    .locator("#projects")
+    .evaluate((el) => el.getBoundingClientRect().top);
+  expect(
+    await layer.evaluate((el) => el.getBoundingClientRect().bottom),
+  ).toBeGreaterThan(boundary + 50);
+  expect(
+    await layer.evaluate((el) => getComputedStyle(el).maskImage),
+  ).toContain("linear-gradient");
+  await page.evaluate(() => window.scrollTo(0, Math.round(innerHeight * 0.36)));
+  await page.screenshot({ path: "checks/blend.png" });
+
+  await page.goto("/recruiter");
+  const grids = page.locator(".work-grid");
+  await expect(grids).toHaveCount(2);
+  const positions = () =>
+    grids.evaluateAll((groups) =>
+      groups.map((group) =>
+        Array.from(group.children, (card) => {
+          const { x, y, width, bottom } = card.getBoundingClientRect();
+          return { x, y, width, bottom };
+        }),
+      ),
+    );
+  for (const cards of await positions()) {
+    for (let i = 0; i + 1 < cards.length; i += 2) {
+      expect(cards[i].width).toBeGreaterThan(400);
+      expect(cards[i].y).toEqual(cards[i + 1].y);
+      expect(cards[i + 1].x).toBeGreaterThan(cards[i].x + cards[i].width);
+    }
+  }
+  for (const [i, section] of ["experience", "projects"].entries()) {
+    await grids.nth(i).evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.screenshot({ path: "checks/grid-" + section + ".png" });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const cards of await positions()) {
+    expect(cards[1].y).toBeGreaterThan(cards[0].bottom);
+    expect(cards[1].x).toEqual(cards[0].x);
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Backend", exact: true }).click();
+  await expect(grids).toHaveCount(1);
+  await page.setViewportSize({ width: 1280, height: 850 });
+  const [results] = await positions();
+  expect(results[0].y).toEqual(results[1].y);
+});

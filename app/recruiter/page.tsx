@@ -7,7 +7,7 @@ export const metadata = {
 };
 export default function Page() {
   return (
-    <main className="sheet">
+    <main className="sheet recruiter-sheet">
       <p className="eyebrow">Recruiter mode</p>
       <h1>{OWNER.name}</h1>
       <p className="lead">

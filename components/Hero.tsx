@@ -33,28 +33,30 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-svh grid place-items-center text-center px-5 overflow-hidden"
+      className="relative min-h-svh grid place-items-center text-center px-5"
     >
-      <MatrixRain />
-      <svg
-        className="horizon"
-        aria-hidden="true"
-        viewBox="0 0 1440 260"
-        preserveAspectRatio="none"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth=".85"
-      >
-        {Array.from({ length: 29 }, (_, i) => (
-          <path
-            key={i}
-            strokeDasharray={i % 7 === 0 ? undefined : "1 4"}
-            strokeLinecap="round"
-            d={`M-10 ${42 + i * 7} C260 ${-100 + i * 15} 410 ${263 - i * 2} 726 ${201 + i * 3} S1170 ${-116 + i * 15} 1450 ${26 + i * 6}`}
-            opacity={0.86 - i * 0.024}
-          />
-        ))}
-      </svg>
+      <div className="hero-atmosphere" aria-hidden="true">
+        <MatrixRain />
+        <svg
+          className="horizon"
+          aria-hidden="true"
+          viewBox="0 -28 1440 288"
+          preserveAspectRatio="none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth=".85"
+        >
+          {Array.from({ length: 29 }, (_, i) => (
+            <path
+              key={i}
+              strokeDasharray={i % 7 === 0 ? undefined : "1 4"}
+              strokeLinecap="round"
+              d={`M-10 ${42 + i * 7} C260 ${-100 + i * 15} 410 ${263 - i * 2} 726 ${201 + i * 3} S1170 ${-116 + i * 15} 1450 ${26 + i * 6}`}
+              opacity={0.86 - i * 0.024}
+            />
+          ))}
+        </svg>
+      </div>
       <div className="hero-copy">
         <div className="availability">
           <i />

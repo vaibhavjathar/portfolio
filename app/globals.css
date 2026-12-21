@@ -587,7 +587,21 @@ body:has(#jd:focus) .ask {
   isolation: isolate;
   padding-top: 90px;
   padding-bottom: 92px;
-  background: radial-gradient(ellipse at 50% 92%, #00ff410c, transparent 65%);
+}
+/* Fade the rain, glow and wave together across the projects boundary. */
+.hero-atmosphere {
+  --bleed: clamp(72px, 12svh, 128px);
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--bleed));
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 78%, #00ff410c, transparent 65%);
+  mask-image: linear-gradient(
+    black calc(100% - var(--bleed) - 18svh),
+    rgb(0 0 0 / 60%) calc(100% - var(--bleed)),
+    rgb(0 0 0 / 14%) calc(100% - var(--bleed) * 0.45),
+    transparent 99%
+  );
 }
 .hero-copy {
   position: relative;
@@ -649,9 +663,9 @@ body:has(#jd:focus) .ask {
 }
 .horizon {
   position: absolute;
-  bottom: -2px;
+  bottom: 0;
   width: 100%;
-  height: clamp(110px, 27svh, 340px);
+  height: calc(clamp(110px, 27svh, 340px) + var(--bleed));
   color: var(--accent);
   opacity: 0.5;
   mask-image: linear-gradient(
@@ -833,8 +847,11 @@ body:has(#jd:focus) .ask {
   .hero-links {
     font-size: 12px;
   }
+  .hero-atmosphere {
+    --bleed: 64px;
+  }
   .horizon {
-    height: 16svh;
+    height: calc(16svh + var(--bleed));
   }
   #hero {
     padding-block: 86px;
@@ -909,5 +926,85 @@ body:has(#jd:focus) .ask {
 @media (max-width: 600px) {
   .role {
     font-size: clamp(14px, 4vw, 17px);
+  }
+}
+
+.sheet.recruiter-sheet {
+  max-width: 1168px;
+}
+.recruiter-sheet > p {
+  max-width: 76ch;
+}
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 24px 0;
+}
+.work-grid > article {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.2vw, 26px);
+  margin: 0;
+  min-width: 0;
+}
+.work-grid article:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+}
+.work-grid h3 a {
+  color: var(--foreground);
+}
+.work-grid h3 a span,
+.work-grid h3 a:hover {
+  color: var(--accent);
+}
+.work-grid .work-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+.recruiter-sheet .work-body > p:not(.eyebrow) {
+  font-size: 16px;
+  line-height: 1.54;
+  margin: 0;
+}
+.work-highlight {
+  color: var(--muted);
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+.work-body details {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+.recruiter-sheet .work-body summary {
+  margin: 0;
+  padding: 14px 0 0;
+}
+.work-body details > :is(ul, .row:not(:empty)) {
+  margin-top: 14px;
+}
+@media (min-width: 800px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A final unpaired card uses the same two columns for its header and body. */
+  .work-grid > article:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .work-grid > article:last-child:nth-child(odd) .work-body {
+    margin: 0;
+  }
+  .work-grid > article:has(details[open]) {
+    align-self: start;
+  }
+  .work-grid > article:has(details[open]) + article:nth-child(even),
+  .work-grid > article:nth-child(odd):has(+ article details[open]) {
+    align-self: start;
   }
 }

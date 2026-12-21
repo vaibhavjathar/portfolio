@@ -1,6 +1,6 @@
 "use client";
 import Enquiry from "./Enquiry";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { matchRole, source, studies, evidence } from "@/lib/evidence";
 export default function Match() {
   const [value, change] = useState("");
@@ -13,12 +13,14 @@ export default function Match() {
     record((old) => (old.includes(id) ? old : [...old, id]));
   }
   const { skills, matches, gaps } = matchRole(value);
-  const work = value.trim()
-    ? matches
-    : [
-        ...evidence.filter((e) => e.kind === "Experience"),
-        ...evidence.filter((e) => e.kind === "Project"),
-      ].map((e) => ({ ...e, hits: e.skills }));
+  const groups = value.trim()
+    ? [{ kind: "Matches", items: matches }]
+    : ["Experience", "Project"].map((kind) => ({
+        kind,
+        items: evidence
+          .filter((e) => e.kind === kind)
+          .map((e) => ({ ...e, hits: e.skills })),
+      }));
   return (
     <>
       <section className="panel">
@@ -87,65 +89,80 @@ export default function Match() {
       {skills.length > 0 && (
         <Enquiry key={skills.join(",")} skills={skills} viewed={viewed} />
       )}
-      {work.map((item, index) => (
-        <div key={item.id}>
-          {!value.trim() &&
-            item.kind === "Project" &&
-            work[index - 1]?.kind !== "Project" && (
-              <h2 id="project-list">Projects</h2>
-            )}
-          <article
-            className="panel"
-            onClick={(e) => {
-              if ((e.target as HTMLElement).closest("a")) opened(item.id);
-            }}
-          >
-            <p className="eyebrow">{item.attribution}</p>
-            <h3>
-              <a href={item.href} target="_blank" rel="noreferrer">
-                {item.title} ↗
-              </a>
-            </h3>
-            <div className="row">
-              {item.hits.map((s) => (
-                <mark key={s}>{s}</mark>
-              ))}
-            </div>
-            <p>{item.summary}</p>
-            <p className="border-l-2 border-[var(--accent)] pl-4">
-              {studies[item.id]?.measure ?? item.points[0]}
-            </p>
-            {(item.points.length > 1 || studies[item.id]) && (
-              <details
-                onToggle={(e) => {
-                  if (e.currentTarget.open) opened(item.id);
-                }}
-              >
-                <summary>Implementation details</summary>
-                <ul className="list-disc space-y-3 mt-4 pl-5 leading-relaxed">
-                  {item.points.slice(studies[item.id] ? 0 : 1).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-                {studies[item.id] && (
-                  <p className="muted">{studies[item.id].tradeoff}</p>
-                )}
-              </details>
-            )}
-            <div className="row">
-              {studies[item.id]?.files.map((f) => (
-                <a
-                  key={f}
-                  href={source(item.id, f)}
-                  target="_blank"
-                  rel="noreferrer"
+      {groups.map(({ kind, items }) => (
+        <Fragment key={kind}>
+          {kind === "Project" && <h2 id="project-list">Projects</h2>}
+          <div className="work-grid">
+            {items.map((item) => {
+              const study = studies[item.id];
+              const shown =
+                kind === "Matches" ? item.hits : item.hits.slice(0, 5);
+              const extra = item.hits.slice(shown.length);
+              return (
+                <article
+                  className="panel"
+                  key={item.id}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a")) opened(item.id);
+                  }}
                 >
-                  {f} ↗
-                </a>
-              ))}
-            </div>
-          </article>
-        </div>
+                  <header>
+                    <p className="eyebrow">{item.attribution}</p>
+                    <h3>
+                      <a href={item.href} target="_blank" rel="noreferrer">
+                        {item.title} <span aria-hidden="true">↗</span>
+                      </a>
+                    </h3>
+                    <div className="row">
+                      {shown.map((s) => (
+                        <mark key={s}>{s}</mark>
+                      ))}
+                    </div>
+                  </header>
+                  <div className="work-body">
+                    <p>{item.summary}</p>
+                    {item.points.length > 1 && !study && (
+                      <p className="work-highlight">{item.points[0]}</p>
+                    )}
+                    <details
+                      onToggle={(e) => {
+                        if (e.currentTarget.open) opened(item.id);
+                      }}
+                    >
+                      <summary>Implementation details</summary>
+                      {study && (
+                        <p className="work-highlight">{study.measure}</p>
+                      )}
+                      <ul className="list-disc space-y-3 pl-5 leading-relaxed">
+                        {item.points
+                          .slice(study || item.points.length === 1 ? 0 : 1)
+                          .map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                      </ul>
+                      {study && <p className="muted">{study.tradeoff}</p>}
+                      <div className="row">
+                        {extra.map((s) => (
+                          <mark key={s}>{s}</mark>
+                        ))}
+                        {study?.files.map((f) => (
+                          <a
+                            key={f}
+                            href={source(item.id, f)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {f} ↗
+                          </a>
+                        ))}
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </Fragment>
       ))}
       {skills.length > 0 && (
         <a

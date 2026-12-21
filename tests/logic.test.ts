@@ -196,3 +196,34 @@ test("chat distinguishes employment, project and follow-up questions", () => {
   );
   assert.match(run("What skills does he have?").evidenceText, /LangGraph/);
 });
+test("email address lookup stays distinct from support email processing", () => {
+  const profile = prepare([
+    { role: "user", content: "Can I contact Vaibhav by email?" },
+  ]);
+  assert.deepEqual(
+    profile.sources.map((s) => s.id),
+    ["profile"],
+  );
+  assert.equal(
+    reviewAnswer("Email nobody@example.com.", profile.evidenceText),
+    "",
+  );
+  assert.match(
+    reviewAnswer(
+      "The portfolio does not report diagnostic accuracy.",
+      "Clinical decision support",
+    ),
+    /does not report/,
+  );
+});
+test("medical model version punctuation cannot drop an employer or excuse invented measurements", () => {
+  const { evidenceText } = prepare([
+    { role: "user", content: "Compare Zycus and Rises" },
+  ]);
+  const example =
+    "At Zycus he worked on 21 tools. At Rises he integrated a DenseNet‑121 model to flag 14 findings.";
+  assert.equal(
+    reviewAnswer(example + " The model classified 121 patients.", evidenceText),
+    example,
+  );
+});

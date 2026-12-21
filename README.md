@@ -10,9 +10,9 @@ Use Node 22. Run `npm ci` and `npm run dev -- --hostname 127.0.0.1` to serve the
 - Update public facts in `lib/data.ts` and test evidence in `lib/evidence.ts`. Compile only reviewed local MDX sources listed in `lib/articles.ts`.
 - Rebuild the wearable weights with `PYTHONPATH=../iot ../iot/.venv/bin/python scripts/export_model.py` using the predictor revision pinned in the study.
 
-## Local AI
+## Assistant models
 
-Hosted visitors can enable Qwen2.5 0.5B in a browser worker. First use downloads about 540 MB from Hugging Face and this site, and may require a repeat download if browser storage is limited. Questions and audio stay on the device. On a configured Mac, chat uses the local Next.js API with MLX instead. Responses can contain errors. Check the linked work for evidence.
+On Vercel, the server sends up to six turns and public portfolio evidence to Groq using GPT-OSS 120B when configured. Switching to browser mode clears the previous conversation. Browser users can enable Qwen2.5 0.5B in a browser worker. First use downloads about 540 MB from Hugging Face and this site, and may require a repeat download if browser storage is limited. In browser mode questions and audio stay on the device. On a configured Mac, chat uses the local Next.js API with MLX instead. Responses can contain errors. Check the linked work for evidence.
 
 Both npm development and production build scripts bundle the worker and its WebAssembly runtime. GitHub browser checks on the upgrade branch use a synthesized microphone sample and run both models with real weights.
 
@@ -22,7 +22,8 @@ Set secrets in the deployment environment or an ignored `.env.local` file and re
 
 | Variable | Purpose |
 | --- | --- |
-| PORTFOLIO_MLX_PYTHON, PORTFOLIO_MLX_CACHE | Optional on macOS. Set the absolute Python path in an environment with mlx-lm and the HF_HOME folder containing mlx-community/Qwen2.5-1.5B-Instruct-4bit. Inference runs offline per request. Bind the local server to loopback. |
+| GROQ_API_KEY | Sensitive server-side Vercel variable for hosted chat. Redeploy after rotation. Never use a public prefix. |
+| PORTFOLIO_MLX_PYTHON, PORTFOLIO_MLX_CACHE | Optional on macOS. Set the absolute Python path in an environment with mlx-lm and the HF_HOME folder containing mlx-community/Qwen3-4B-Instruct-2507-4bit. Inference runs offline per request. Bind the local server to loopback. |
 | RESEND_API_KEY, RESEND_FROM | Enable contact and recruiter enquiry delivery with a verified sender. The direct email link always works. |
 | GITHUB_READ_TOKEN | Optional read-only token for public repository stats and Actions. No token is required for anonymous requests. |
 | GITHUB_WEBHOOK_SECRET | Configure matching JSON push and workflow_run webhooks on each public featured repository to POST /api/github. A valid signature refreshes the tagged cache on the next request. Otherwise data refreshes after 15 minutes. |
@@ -32,4 +33,4 @@ Set secrets in the deployment environment or an ignored `.env.local` file and re
 
 ## Checks
 
-Run `npm run check`, `npm run lint` and `npm test`. GitHub Actions also verifies the Redis script and counters on an isolated instance, builds production assets, runs Playwright against the production server and uploads screenshots with a Lighthouse report. Provider credentials are excluded from CI.
+Run `npm run check`, `npm run lint` and `npm test`. GitHub Actions also verifies the Redis script and counters on an isolated instance, builds production assets, runs Playwright against the production server and uploads screenshots with three Lighthouse reports. Provider credentials are excluded from CI.

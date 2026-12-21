@@ -36,6 +36,11 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:3000/ >/dev/null
+          mkdir -p checks
+          for run in 1 2 3; do
+            npx lighthouse http://127.0.0.1:3000/ --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path="./checks/lighthouse-$run.json"
+          done
+          node -e "const runs=[1,2,3].map(i=>require('./checks/lighthouse-'+i+'.json'));for(const {categories, audits} of runs) console.log('performance', categories.performance.score, 'TBT', audits['total-blocking-time'].displayValue,'LCP',audits['largest-contentful-paint'].displayValue);runs.sort((a,b)=>a.categories.performance.score-b.categories.performance.score); for(const [k,v] of Object.entries(runs[1].categories)) console.log('median run', k, v.score)"
           if [[ "$GITHUB_REF" == "refs/heads/codex/portfolio-upgrade" ]]; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq espeak-ng
@@ -43,10 +48,6 @@ jobs:
             export INFERENCE_CHECK=1
           fi
           npm run e2e
-          for run in 1 2 3; do
-            npx lighthouse http://127.0.0.1:3000/ --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path="./checks/lighthouse-$run.json"
-          done
-          node -e "const runs=[1,2,3].map(i=>require('./checks/lighthouse-'+i+'.json'));for(const {categories, audits} of runs) console.log('performance', categories.performance.score, 'TBT', audits['total-blocking-time'].displayValue,'LCP',audits['largest-contentful-paint'].displayValue);runs.sort((a,b)=>a.categories.performance.score-b.categories.performance.score); for(const [k,v] of Object.entries(runs[1].categories)) console.log('median run', k, v.score)"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -200,7 +200,13 @@ export const profile = {
     " · ",
   ),
   details:
-    "Contact LinkedIn GitHub résumé background languages " +
+    "Contact " +
+    OWNER.email +
+    " · LinkedIn " +
+    OWNER.linkedin +
+    " · GitHub " +
+    OWNER.github +
+    " · Languages " +
     OWNER.languages +
     " " +
     OWNER.seeking,

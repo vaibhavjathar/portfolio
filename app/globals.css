@@ -91,7 +91,7 @@ mark {
   position: absolute;
   inset: 0;
   z-index: -1;
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--background) 80%, transparent);
   pointer-events: none;
 }
 .brand {
@@ -619,7 +619,7 @@ body:has(#jd:focus) .ask {
   font-size: clamp(3.65rem, 8.6vw, 8.2rem);
   font-weight: 680;
   line-height: 1;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.054em;
   text-wrap: balance;
 }
 .hero-copy h1 span,
@@ -882,5 +882,32 @@ body:has(#jd:focus) .ask {
   }
   .role {
     font-size: 14px;
+  }
+}
+
+/* Skip layout and paint for cards below the viewport until needed. */
+.project-card {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 570px;
+}
+.vai-feed .suggestion {
+  font-size: 13px;
+}
+.vai form input {
+  background: var(--background);
+  border: 1px solid var(--border);
+  padding-inline: 12px;
+}
+.vai form button[type="submit"] {
+  border-radius: 7px;
+}
+.vai-notice button {
+  margin: 3px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .role {
+    font-size: clamp(14px, 4vw, 17px);
   }
 }

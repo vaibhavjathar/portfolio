@@ -138,3 +138,27 @@ test("filter unsupported metrics and unmeasured outcomes from generated answers"
     "",
   );
 });
+
+test("discard repeated generations and operations absent from project evidence", () => {
+  const { evidenceText } = prepare(
+    [{ role: "user", content: "How are duplicate emails handled?" }],
+    "email-agent",
+  );
+  const fact =
+    "In AI Support Orchestrator, the delivery key is used to get a unique job ID.";
+  assert.equal(
+    reviewAnswer(
+      fact +
+        " In FastAPI, the key is used to get a unique job ID. The same key is used to create a new job. The same key is used to delete a job. The same key is",
+      evidenceText,
+    ),
+    fact,
+  );
+  assert.equal(
+    reviewAnswer(
+      "The API reassigns a job to another user. " + fact,
+      evidenceText,
+    ),
+    fact,
+  );
+});

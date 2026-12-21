@@ -256,14 +256,13 @@ test("real browser Qwen and Whisper inference", async ({ browser }) => {
     .locator(".vai .answer, .vai [role=alert]")
     .first()
     .waitFor({ timeout: 200000 });
-  await expect(page.locator(".vai .answer")).toBeVisible();
-  console.log("Generated", await page.locator(".vai .answer").innerText());
-  await expect(page.locator(".vai .answer")).toContainText(
-    /postgres|job|idempoten|delivery key/i,
+  const generated = page.locator(".vai .answer .message-text");
+  await expect(generated).toBeVisible();
+  console.log("Generated", await generated.innerText());
+  await expect(generated).toContainText(/postgres|job|idempoten|delivery key/i);
+  await expect(generated).not.toContainText(
+    /^assistant\b|not provided|does not mention|cannot be summarized|delete|reassign|requeue|create a new job/i,
   );
-  await expect(page.locator(".vai .answer")).not.toContainText(/^assistant\b/i);
-  await expect(page.locator(".vai .answer")).not.toContainText(
-    /not provided|does not mention|cannot be summarized/i,
-  );
+  await expect(page.locator(".vai blockquote")).toContainText("12 submissions");
   await page.screenshot({ path: "checks/inference.png" });
 });

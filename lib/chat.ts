@@ -88,7 +88,11 @@ export function prepare(history: Turn[], project?: string) {
         ].join("\n"),
       },
     ],
-    sources: top.map((e) => ({ title: e.title, href: e.href })),
+    sources: top.map((e) => ({
+      title: e.title,
+      href: e.href,
+      measure: studies[e.id]?.measure,
+    })),
   };
 }
 
@@ -99,26 +103,45 @@ export function reviewAnswer(answer: string, notes: string) {
     s.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\b\d+(?:\.\d+)?%?/g) ?? [];
   const known = new Set(values(notes));
   const clinical = /clinical decision support/i.test(notes);
-  return answer
-    .trim()
-    .split(/(?<=[.!?])\s+/)
-    .filter((sentence) => {
-      if (values(sentence).some((n) => !known.has(n))) return false;
-      if (
-        clinical &&
-        /accuracy|patient outcomes|efficien(?:t|cy)|diagnos(?:es|ed|is) patients|autonomous diagnosis/i.test(
-          sentence,
-        )
+  const sentences = answer.trim().split(/(?<=[.!?])\s+/);
+  const accepted: string[] = [];
+  const starts = new Set<string>();
+  const fragments = new Set<string>();
+  const operations =
+    /\b(?:delet|reassign|requeu|updat|forward|cancel|resend|overwrit|creat|remov|refund|approv|send|sent)\w*/gi;
+  const grounded = (word: string) => {
+    const root = word.toLowerCase().replace(/(?:ing|es|ed|s)$/, "");
+    return notes.toLowerCase().includes(root);
+  };
+  for (const sentence of sentences) {
+    if (!sentence || accepted.length === 4) break;
+    if (sentences.length > 1 && !/[.!?]["')]*$/.test(sentence)) break;
+    // Small decoders sometimes loop on a phrase until the token limit.
+    const words = sentence.toLowerCase().match(/[\w-]+/g) ?? [];
+    const start = words.slice(0, 5).join(" ");
+    if (words.length >= 5 && starts.has(start)) break;
+    starts.add(start);
+    const phrases = words
+      .slice(5)
+      .map((_, i) => words.slice(i, i + 6).join(" "));
+    if (phrases.some((phrase) => fragments.has(phrase))) continue;
+    if ((sentence.match(operations) ?? []).some((word) => !grounded(word)))
+      continue;
+    if (values(sentence).some((n) => !known.has(n))) continue;
+    if (
+      clinical &&
+      /accuracy|patient outcomes|efficien(?:t|cy)|diagnos(?:es|ed|is) patients|autonomous diagnosis/i.test(
+        sentence,
       )
-        return false;
-      if (
-        /Zycus/.test(notes) &&
-        /(?:add(?:ed|ing)|introduc(?:ed|ing))\s+21 (?:new )?tools/i.test(
-          sentence,
-        )
-      )
-        return false;
-      return true;
-    })
-    .join(" ");
+    )
+      continue;
+    if (
+      /Zycus/.test(notes) &&
+      /(?:add(?:ed|ing)|introduc(?:ed|ing))\s+21 (?:new )?tools/i.test(sentence)
+    )
+      continue;
+    phrases.forEach((phrase) => fragments.add(phrase));
+    accepted.push(sentence);
+  }
+  return accepted.join(" ");
 }

@@ -17,7 +17,9 @@ const commands: Record<string, string> = {
   "/drone": "/projects/drone-security",
   "/iot": "/projects/iot-predictor",
 };
-type Message = Turn & { sources?: { title: string; href: string }[] };
+type Message = Turn & {
+  sources?: { title: string; href: string; measure?: string }[];
+};
 export default function AIAgent({ useMLX }: { useMLX: boolean }) {
   const path = usePathname(),
     id = path.split("/")[2],
@@ -355,7 +357,14 @@ export default function AIAgent({ useMLX }: { useMLX: boolean }) {
                   key={i}
                   className={msg.role === "user" ? "question" : "answer"}
                 >
-                  {msg.content}
+                  <span className="message-text">{msg.content}</span>
+                  {msg.sources?.[0]?.measure && (
+                    <blockquote className="mt-3 border-l-2 border-[var(--accent)] pl-3 text-xs leading-relaxed text-[var(--muted)]">
+                      <strong>Project test</strong>
+                      <br />
+                      {msg.sources[0].measure}
+                    </blockquote>
+                  )}
                   {msg.sources && (
                     <div className="row mt-3 text-xs">
                       {msg.sources.map((s) => (

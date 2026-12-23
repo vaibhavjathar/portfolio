@@ -14,7 +14,8 @@ export default function Page() {
         {OWNER.title} · {OWNER.location}
       </p>
       <p>
-        {EXPERIENCE[0].role} at Zycus · {OWNER.education}
+        {OWNER.education} · {EXPERIENCE[0].company}, {EXPERIENCE[0].role} (
+        {EXPERIENCE[0].period})
       </p>
       <p>
         I build AI systems that people can inspect and control. My work spans

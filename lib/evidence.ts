@@ -108,10 +108,17 @@ export function source(id: string, file: string) {
 const workSkills = [
   [
     "Gemini",
+    "FastAPI",
+    "Kubernetes",
+    "Agent evaluation",
     "RBAC",
+    "Tool calling",
     "Audit logging",
     "Tenant isolation",
-    "Tool calling",
+    "Python",
+    "Playwright",
+    "Shadow evaluation",
+    "Regression testing",
     "Multi-tenant SaaS",
     "Human-in-the-loop",
   ],

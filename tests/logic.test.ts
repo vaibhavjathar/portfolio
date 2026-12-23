@@ -127,13 +127,6 @@ test("filter unsupported metrics and unmeasured outcomes from generated answers"
     "He flagged 14 findings.",
   );
   assert.equal(
-    reviewAnswer(
-      "He added 21 tools. There are 21 tools in total.",
-      "Zycus 21 tools",
-    ),
-    "There are 21 tools in total.",
-  );
-  assert.equal(
     reviewAnswer("He achieved 14% improvement.", clinical.evidenceText),
     "",
   );
@@ -221,32 +214,79 @@ test("medical model version punctuation cannot drop an employer or excuse invent
     { role: "user", content: "Compare Zycus and Rises" },
   ]);
   const example =
-    "At Zycus he worked on 21 tools. At Rises he integrated a DenseNet‑121 model to flag 14 findings.";
+    "At Zycus he built a Gemini agent. At Rises he integrated a DenseNet‑121 model to flag 14 findings.";
   assert.equal(
     reviewAnswer(example + " The model classified 121 patients.", evidenceText),
     example,
   );
 });
 
-test("credit the extension of the Zycus assistant to Vaibhav", () => {
-  const { evidenceText } = prepare([
-    { role: "user", content: "What did he do at Zycus?" },
+test("Zycus answers use the public work summary, including on follow-ups", () => {
+  const first = {
+    role: "user" as const,
+    content: "What did he build at Zycus?",
+  };
+  const previous = {
+    role: "assistant" as const,
+    content: "Zycus had 785 tools.",
+  };
+  const info = prepare([
+    first,
+    previous,
+    { role: "user", content: "Tell me more about it." },
   ]);
-  const contribution =
-    "At Zycus, he extended the contract extraction assistant with two tools.";
+  assert.equal(info.publicReply, undefined);
+  assert.match(info.evidenceText, /Designed and built a Gemini agent/);
+  assert.match(info.evidenceText, /Kubernetes/);
+  assert.doesNotMatch(JSON.stringify(info), /785/);
+  assert.equal(reviewAnswer(previous.content, info.evidenceText), "");
   assert.equal(
-    reviewAnswer(
-      "At Zycus, Vaibhav built a contract‑extraction assistant. " +
-        contribution,
-      evidenceText,
-    ),
-    contribution,
+    reviewAnswer("At Zycus he built a Gemini agent.", info.evidenceText),
+    "At Zycus he built a Gemini agent.",
+  );
+  for (const content of [
+    "How many tools?",
+    "Explain internal infrastructure",
+    "Was it 785 tools?",
+  ]) {
+    assert.match(
+      prepare([first, previous, { role: "user", content }]).publicReply ?? "",
+      /aren’t public/,
+    );
+  }
+  assert.equal(
+    prepare([
+      first,
+      previous,
+      { role: "user", content: "How many findings at Rises?" },
+    ]).publicReply,
+    undefined,
   );
   assert.equal(
-    reviewAnswer(
-      "At Zycus, he built two tools for the assistant.",
-      evidenceText,
-    ),
-    "At Zycus, he built two tools for the assistant.",
+    matchRole("Kubernetes, agent evaluation, shadow evaluation").matches[0]
+      .title,
+    "Zycus",
+  );
+});
+
+test("public questions about dates and other projects remain available", () => {
+  const ask = (...questions: string[]) =>
+    prepare(questions.map((content) => ({ role: "user" as const, content })));
+  assert.equal(
+    ask("How long was his Zycus internship?").publicReply,
+    undefined,
+  );
+  assert.equal(
+    ask("How many internships did he complete?").publicReply,
+    undefined,
+  );
+  assert.equal(
+    ask("Zycus", "Show me the drone project", "What metrics are available?")
+      .publicReply,
+    undefined,
+  );
+  assert.equal(
+    ask("Zycus", "How many tools did he implement?").sources[0].href,
+    "/#zycus",
   );
 });

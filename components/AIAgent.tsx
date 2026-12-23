@@ -232,16 +232,19 @@ export default function AIAgent({
       } else {
         const { prepare, reviewAnswer } = await import("@/lib/chat");
         const {
+          publicReply,
           browserMessages: messages,
           subject,
           sources,
           evidenceText,
         } = prepare(turns, project);
         result = {
-          text: reviewAnswer(
-            await infer({ messages, subject }, "Thinking…"),
-            evidenceText,
-          ),
+          text:
+            publicReply ??
+            reviewAnswer(
+              await infer({ messages, subject }, "Thinking…"),
+              evidenceText,
+            ),
           sources,
         };
       }

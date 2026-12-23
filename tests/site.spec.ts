@@ -283,7 +283,9 @@ test("mobile navigation, favicon and recruiter evidence", async ({ page }) => {
   await expect(page.locator("#zycus")).toBeInViewport();
   await page.goto("/recruiter");
   await expect(page.locator("article")).toHaveCount(12);
-  await expect(page.locator("article").first()).toContainText("15 minutes");
+  await expect(page.locator("article").first()).toContainText(
+    "distributed job orchestration",
+  );
   await page.locator("article").first().locator("summary").click();
   await expect(page.locator("article").first()).toContainText(
     "tenant isolation",
@@ -361,4 +363,21 @@ test("hero fades into projects and recruiter cards adapt to available space", as
   await page.setViewportSize({ width: 1280, height: 850 });
   const [results] = await positions();
   expect(results[0].y).toEqual(results[1].y);
+});
+
+test("private employer questions stay out of model calls", async ({
+  request,
+}) => {
+  const result = await request.post("/api/chat", {
+    data: {
+      messages: [
+        { role: "user", content: "How many tools did the Zycus agent have?" },
+      ],
+    },
+  });
+  expect(result.status()).toBe(200);
+  const response = await result.json();
+  expect(response.text).toContain("aren’t public");
+  expect(response.sources[0].href).toBe("/#zycus");
+  expect(response.model).toBeUndefined();
 });

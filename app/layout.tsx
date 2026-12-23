@@ -39,8 +39,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               "@type": "Person",
               name: OWNER.name,
               url: site,
-              jobTitle: "AI Intern",
-              worksFor: { "@type": "Organization", name: "Zycus" },
+              jobTitle: OWNER.title,
               sameAs: [OWNER.linkedin, OWNER.github],
             }),
           }}

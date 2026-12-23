@@ -94,6 +94,15 @@ export async function POST(req: Request) {
   const data = await parse(req, schema);
   if (!data || data.messages.at(-1)?.role !== "user")
     return failure("Invalid question", 400);
+  const { messages, sources, evidenceText, publicReply } = prepare(
+    data.messages,
+    data.project,
+  );
+  if (publicReply)
+    return Response.json(
+      { text: publicReply, sources },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   const key = process.env.VERCEL ? process.env.GROQ_API_KEY?.trim() : undefined;
   const python = process.env.PORTFOLIO_MLX_PYTHON,
     cache = process.env.PORTFOLIO_MLX_CACHE;
@@ -106,10 +115,6 @@ export async function POST(req: Request) {
     return failure("Local model busy. Try again shortly.", 429);
   if (!key) running = true;
   try {
-    const { messages, sources, evidenceText } = prepare(
-      data.messages,
-      data.project,
-    );
     const raw = key
       ? await complete(key, messages)
       : await generate(python!, cache!, JSON.stringify(messages));

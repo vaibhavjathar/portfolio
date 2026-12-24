@@ -53,7 +53,7 @@ export const EXPERIENCE = [
     id: "zycus",
     company: "Zycus",
     role: "AI Intern",
-    period: "June 2026 – December 2026",
+    period: "June 2026 – Present",
     location: "Mumbai, Maharashtra (Hybrid)",
     bullets: [
       "Designed and built a Gemini agent for multi-tenant enterprise software. Integrated tool calling with role-based access control, human approval for sensitive actions and audit logging.",

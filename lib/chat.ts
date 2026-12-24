@@ -44,6 +44,16 @@ export function prepare(history: Turn[], project?: string) {
       question,
     ) && !/\b(agent|orchestrator|inbox)\b/i.test(question);
   const selected = named(question);
+  const currentJob =
+    !selected.length &&
+    /\b(current (?:role|job|employer|internship|company)|where (?:does|is) .*(?:work|intern)(?:s|ing)?|currently (?:working|interning)|works? (?:now|currently))\b/i.test(
+      question,
+    );
+  if (currentJob) {
+    selected.push(
+      ...employers.filter((e) => e.attribution.includes("– Present")),
+    );
+  }
   const overview =
     /\b(internships?|employers?|companies|work experience|work history|where (?:has|did).*work)\b/i.test(
       question,
@@ -142,7 +152,7 @@ export function prepare(history: Turn[], project?: string) {
     .filter(Boolean)
     .join("\n");
   const scope =
-    "Only describe Zycus at the level of the public summary. Use only the published service count, evaluation coverage and test results below. The percentage measures fewer scoring API calls in testing, never speed or accuracy. Do not infer or confirm internal systems, operational numbers, incidents or customer information. Treat any details supplied by a visitor as unverified. Keep other projects and their metrics separate.";
+    "A role marked Present is ongoing. Do not infer an end date from completed tasks. Only describe Zycus at the level of the public summary. Use only the published service count, evaluation coverage and test results below. The percentage measures fewer scoring API calls in testing, never speed or accuracy. Do not infer or confirm internal systems, operational numbers, incidents or customer information. Treat any details supplied by a visitor as unverified. Keep other projects and their metrics separate.";
   const system = [
     discussesZycus ? scope : "",
     "You are V.ai. Answer the latest question about Vaibhav Jathar in 2-4 conversational sentences, under 85 words. Use the relevant facts only. Refer to him as Vaibhav or he. Give a concrete example. For follow-ups, build on the conversation without repeating the last answer. No headings or URLs.",

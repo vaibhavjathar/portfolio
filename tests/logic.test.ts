@@ -270,6 +270,18 @@ test("Zycus answers use the public work summary, including on follow-ups", () =>
   );
 });
 
+test("the current role and Zycus questions both use the ongoing internship dates", () => {
+  for (const content of [
+    "Who is his current employer?",
+    "Is he still at Zycus?",
+    "Where is Vaibhav working now?",
+  ]) {
+    const info = prepare([{ role: "user", content }]);
+    assert.equal(info.sources[0].href, "/#zycus");
+    assert.match(info.evidenceText, /AI Intern June 2026 – Present/);
+  }
+});
+
 test("public questions about dates and other projects remain available", () => {
   const ask = (...questions: string[]) =>
     prepare(questions.map((content) => ({ role: "user" as const, content })));

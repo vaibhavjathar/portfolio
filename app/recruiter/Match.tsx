@@ -13,7 +13,7 @@ export default function Match() {
   function opened(id: string) {
     record((old) => (old.includes(id) ? old : [...old, id]));
   }
-  const { skills, matches, gaps } = matchRole(value);
+  const { skills, matches, demonstrated, listed, gaps } = matchRole(value);
   const groups = value.trim()
     ? [{ kind: "Matches", items: matches }]
     : ["Experience", "Project"].map((kind) => ({
@@ -60,17 +60,22 @@ export default function Match() {
           <>
             <h2>
               {skills.length
-                ? skills.length -
-                  gaps.length +
+                ? demonstrated.length +
                   " of " +
                   skills.length +
-                  " recognized skills have evidence"
+                  " recognized skills have work examples"
                 : "No recognized skills yet"}
             </h2>
             <p className="muted">
               Keyword coverage only. Unrecognized terms, seniority and years of
               experience are excluded.
             </p>
+            {listed.length > 0 && (
+              <p>
+                Listed on the résumé without a specific work example here —{" "}
+                <strong>{listed.join(", ")}</strong>
+              </p>
+            )}
             {gaps.length > 0 && (
               <p>
                 Missing evidence for <strong>{gaps.join(", ")}</strong>
@@ -134,42 +139,46 @@ export default function Match() {
                   </header>
                   <div className="work-body">
                     <p>{item.summary}</p>
-                    {item.points.length > 1 && !study && (
+                    {item.kind === "Experience" && (
                       <p className="work-highlight">{item.points[0]}</p>
                     )}
-                    <details
-                      onToggle={(e) => {
-                        if (e.currentTarget.open) opened(item.id);
-                      }}
-                    >
-                      <summary>Implementation details</summary>
-                      {study && (
-                        <p className="work-highlight">{study.measure}</p>
-                      )}
-                      <ul className="list-disc space-y-3 pl-5 leading-relaxed">
-                        {item.points
-                          .slice(study || item.points.length === 1 ? 0 : 1)
-                          .map((line) => (
-                            <li key={line}>{line}</li>
+                    {(item.kind !== "Experience" ||
+                      item.points.length > 1 ||
+                      extra.length > 0) && (
+                      <details
+                        onToggle={(e) => {
+                          if (e.currentTarget.open) opened(item.id);
+                        }}
+                      >
+                        <summary>Implementation details</summary>
+                        {study && (
+                          <p className="work-highlight">{study.measure}</p>
+                        )}
+                        <ul className="list-disc space-y-3 pl-5 leading-relaxed">
+                          {item.points
+                            .slice(item.kind === "Experience" ? 1 : 0)
+                            .map((line) => (
+                              <li key={line}>{line}</li>
+                            ))}
+                        </ul>
+                        {study && <p className="muted">{study.tradeoff}</p>}
+                        <div className="row">
+                          {extra.map((s) => (
+                            <mark key={s}>{s}</mark>
                           ))}
-                      </ul>
-                      {study && <p className="muted">{study.tradeoff}</p>}
-                      <div className="row">
-                        {extra.map((s) => (
-                          <mark key={s}>{s}</mark>
-                        ))}
-                        {study?.files.map((f) => (
-                          <a
-                            key={f}
-                            href={source(item.id, f)}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {f} ↗
-                          </a>
-                        ))}
-                      </div>
-                    </details>
+                          {study?.files.map((f) => (
+                            <a
+                              key={f}
+                              href={source(item.id, f)}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {f} ↗
+                            </a>
+                          ))}
+                        </div>
+                      </details>
+                    )}
                   </div>
                 </article>
               );

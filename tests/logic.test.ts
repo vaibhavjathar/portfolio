@@ -236,7 +236,7 @@ test("Zycus answers use the public work summary, including on follow-ups", () =>
     { role: "user", content: "Tell me more about it." },
   ]);
   assert.equal(info.publicReply, undefined);
-  assert.match(info.evidenceText, /Designed and built a Gemini agent/);
+  assert.match(info.evidenceText, /Built a Gemini agent/);
   assert.match(info.evidenceText, /Kubernetes/);
   assert.doesNotMatch(JSON.stringify(info), /785/);
   assert.equal(reviewAnswer(previous.content, info.evidenceText), "");
@@ -377,4 +377,89 @@ test("recruiter and chat recognize full project names and expanded AI skills", (
     "REST APIs",
   ]);
   assert.deepEqual(result.gaps, []);
+});
+
+import { ABOUT } from "../lib/data";
+import { resumeSkills, recognizeSkills } from "../lib/evidence";
+const askV9 = (...questions: string[]) =>
+  prepare(questions.map((content) => ({ role: "user" as const, content })));
+
+test("all 71 résumé skills are searchable without inventing employer evidence", () => {
+  assert.equal(ABOUT.techStack.length, 7);
+  assert.equal(new Set(resumeSkills).size, 71);
+  for (const group of ABOUT.techStack) {
+    for (const name of group.items.split(", ")) {
+      const result = matchRole(name);
+      assert.equal(result.skills.length, 1, name);
+      assert.deepEqual(result.gaps, [], name);
+    }
+  }
+  assert.deepEqual(recognizeSkills("Next.js"), ["Next.js"]);
+  const m = matchRole(
+    "Claude Code, OpenCode, Codex, Antigravity, ArgoCD, Kubernetes, Kafka",
+  );
+  assert.deepEqual(m.gaps, ["Kafka"]);
+  assert.deepEqual(m.demonstrated, ["Kubernetes"]);
+  assert.equal(m.listed.length, 5);
+  assert.match(
+    summary({ skills: m.skills, viewed: [] }),
+    /Listed on résumé only .*Codex/,
+  );
+});
+test("résumé questions stay distinct from the full project catalog", () => {
+  const projects = askV9("Which projects are on his résumé?");
+  assert.deepEqual(
+    projects.sources.map((s) => s.id),
+    ["email-agent", "drone-security"],
+  );
+  assert.doesNotMatch(projects.evidenceText, /Wearable|FairShare/);
+  assert.match(projects.evidenceText, /SKIP LOCKED/);
+  assert.match(projects.evidenceText, /character-trigram/);
+  assert.match(projects.evidenceText, /501 of 1,501 simulated/);
+  assert.match(askV9("What are his projects?").evidenceText, /Wearable/);
+  assert.match(
+    askV9("Which certifications does he have?").evidenceText,
+    /CrewAI/,
+  );
+});
+test("chat distinguishes development tools, evaluation and employment across turns", () => {
+  const coding = askV9(
+    "What did he build at Zycus?",
+    "What AI coding tools does he use?",
+  );
+  assert.deepEqual(
+    coding.sources.map((s) => s.id),
+    ["skills"],
+  );
+  assert.match(
+    coding.evidenceText,
+    /Codex, Claude Code, Google Antigravity .*OpenCode/,
+  );
+  const evaluation = askV9("What are his skills in agent evaluation?");
+  assert.match(
+    evaluation.evidenceText,
+    /250 agent evaluation cases across 10 categories/,
+  );
+  assert.doesNotMatch(evaluation.evidenceText, /Support Orchestrator/);
+  assert.equal(
+    askV9("How did the clinical agents work together?").sources[0].href,
+    "/#rises",
+  );
+  assert.match(
+    askV9("Rises Analytics").evidenceText,
+    /Llama 3 into OHIF Viewer v3/,
+  );
+  assert.match(
+    askV9("What is his current job?", "How many tools were there?")
+      .publicReply ?? "",
+    /aren’t public/,
+  );
+  const savla = askV9("Tell me about Savla").evidenceText;
+  assert.match(savla, /estimated 30%/);
+  assert.match(savla, /estimated 6\+ hours/);
+  assert.equal(reviewAnswer("Inquiries rose 30%.", savla), "");
+  assert.equal(
+    reviewAnswer("Inquiries rose an estimated 30%.", savla),
+    "Inquiries rose an estimated 30%.",
+  );
 });

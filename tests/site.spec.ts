@@ -298,7 +298,7 @@ test("mobile navigation, favicon and recruiter evidence", async ({ page }) => {
   await page.goto("/recruiter");
   await expect(page.locator("article")).toHaveCount(12);
   await expect(page.locator("article").first()).toContainText(
-    "distributed job orchestration",
+    "distributed job orchestrator",
   );
   await page.locator("article").first().locator("summary").click();
   await expect(page.locator("article").first()).toContainText(
@@ -394,4 +394,34 @@ test("private employer questions stay out of model calls", async ({
   expect(response.text).toContain("aren’t public");
   expect(response.sources[0].href).toBe("/#zycus");
   expect(response.model).toBeUndefined();
+});
+
+test("recruiter shows résumé metrics and separates skills from work examples", async ({
+  page,
+}) => {
+  await page.goto("/recruiter");
+  await page.locator("#resume-skills summary").click();
+  await expect(page.locator("#resume-skills")).toContainText(
+    "Google Antigravity",
+  );
+  await expect(page.locator("#resume-skills")).toContainText("CrewAI");
+  await expect(page.getByText("Résumé project", { exact: true })).toHaveCount(
+    2,
+  );
+  const cards = page.locator("article");
+  await expect(cards.first()).toContainText("250 agent evaluation cases");
+  await expect(cards.nth(2)).toContainText("estimated 6+ hours");
+  await page
+    .locator("#jd")
+    .fill("Kubernetes, Codex, Claude Code, OpenCode, Kafka");
+  await expect(
+    page.getByText("1 of 5 recognized", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText(/Listed on the résumé/)).toContainText(
+    "Claude Code",
+  );
+  await expect(page.getByText(/Missing evidence for/).first()).toContainText(
+    "Kafka",
+  );
+  await expect(cards.filter({ hasText: "Zycus" })).toHaveCount(1);
 });

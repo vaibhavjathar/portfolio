@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { evidence, vocabulary } from "./evidence";
+import { evidence, skillCoverage, vocabulary } from "./evidence";
 
 const unique = (v: string[]) => new Set(v).size === v.length;
 export const enquiry = z
@@ -27,13 +27,11 @@ export function summary({
   skills,
   viewed,
 }: Pick<Enquiry, "skills" | "viewed">) {
-  const found = skills.filter((s) =>
-    evidence.some((e) => e.skills.includes(s)),
-  );
-  const gaps = skills.filter((s) => !found.includes(s));
+  const { demonstrated: found, listed, gaps } = skillCoverage(skills);
   return [
     "Compared " + skills.length + " skills in recruiter mode.",
     "Matched skills — " + (found.join(", ") || "none"),
+    listed.length ? "Listed on résumé only — " + listed.join(", ") : "",
     gaps.length ? "Missing evidence — " + gaps.join(", ") : "",
     viewed.length
       ? "Opened details or links — " +

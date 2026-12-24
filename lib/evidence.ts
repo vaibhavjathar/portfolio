@@ -1,4 +1,4 @@
-import { PROJECTS, EXPERIENCE, OWNER } from "./data";
+import { ABOUT, PROJECTS, EXPERIENCE, OWNER } from "./data";
 
 export const studies: Record<
   string,
@@ -20,7 +20,7 @@ export const studies: Record<
       "src/services/knowledge_service.py",
     ],
     measure:
-      "Four worker threads processed 12 submissions with the same delivery key as one job. The concurrency test used a stub generator to isolate database behavior.",
+      "In a PostgreSQL test with 4 worker threads, 12 submissions with the same delivery key created one job. The concurrency test used a stub generator to isolate database behavior.",
     stages: [
       [
         "Intake",
@@ -52,7 +52,7 @@ export const studies: Record<
       "tests/test_fleet_recovery.py",
     ],
     measure:
-      "On a 1,501-reading fixture, restoring from a checkpoint replayed 501 rows. That includes a window of prior samples for display and anomaly context.",
+      "After a restart, the recovery test replayed 501 of 1,501 simulated readings from SQLite, preserved the battery alert and rejected an older duplicate.",
     stages: [
       [
         "Sample",
@@ -152,13 +152,13 @@ const workSkills = [
 const engineering: Record<string, string[]> = {
   "email-agent": [
     "PostgreSQL ties a delivery key to one job. Repeated requests return that job, while a different payload with the same key triggers a conflict.",
-    "Workers lease jobs and skip locked rows. RabbitMQ can wake workers and Redis suppresses duplicate notifications. The database retains job state.",
-    "Reciprocal rank fusion combines keyword and character search results. Checks flag unsupported amounts, percentages and deadlines for human review.",
+    "Workers claim jobs concurrently with PostgreSQL’s SKIP LOCKED, skipping rows another worker has locked. RabbitMQ can wake workers and Redis suppresses duplicate notifications. The database retains job state.",
+    "Reciprocal rank fusion combines keyword and character-trigram search results. Qwen drafts replies using the top policy excerpts. Checks flag unsupported amounts, percentages and deadlines. Refund drafts require human review. LangGraph checkpoints let reviewers resume after a restart. The demo does not send email.",
   ],
   "drone-security": [
-    "OpenCV samples up to eight frames per clip. A Swift helper runs Apple Vision locally to produce labels for each image.",
+    "OpenCV samples up to 8 frames per clip. A Swift helper runs Apple Vision locally to produce labels for each image.",
     "Qwen selects evidence IDs. The application discards unknown IDs and builds observations from the matching labels so reviewers can check each claim against its source.",
-    "FastAPI validates the ordering of telemetry readings per device and flags five anomaly conditions. SQLite checkpoints preserve history across restarts.",
+    "FastAPI runs 5 telemetry checks independently of video, covering low battery, sudden battery drops, GPS displacement, altitude changes and sampling gaps. SQLite checkpoints restore each drone’s state after a restart.",
   ],
   "iot-predictor": [
     "Character TF-IDF features encode three- to five-character sequences. A scikit-learn logistic regression classifier ranks the three most likely functions.",
@@ -189,7 +189,12 @@ export const evidence = [
     id: p.id,
     kind: "Project",
     skills: p.tags,
-    attribution: studies[p.id] ? "Featured project" : "Project",
+    attribution: p.onResume
+      ? "Résumé project"
+      : studies[p.id]
+        ? "Featured project"
+        : "Project",
+    onResume: Boolean(p.onResume),
     points: engineering[p.id] ?? [],
     summary: p.description,
     details:
@@ -202,10 +207,11 @@ export const evidence = [
     id: "job-" + i,
     kind: "Experience",
     skills: workSkills[i],
+    onResume: true,
     attribution: e.role + " · " + e.period + " · " + e.location,
     points: e.bullets.slice(1),
     summary: e.bullets[0],
-    details: [e.role, e.period, ...e.bullets.slice(1)].join(" "),
+    details: [e.role, e.period, e.location, ...e.bullets.slice(1)].join(" "),
     href: "/#" + e.id,
   })),
 ];
@@ -246,9 +252,31 @@ const aliases: Record<string, string[]> = {
   "scikit-learn": ["sklearn", "scikit learn"],
   "Argo CD": ["argocd"],
   RAG: ["retrieval augmented generation", "retrieval-augmented generation"],
-  MCP: ["fastmcp", "model context protocol"],
-  A2A: ["agent2agent", "agent2agent protocol", "agent-to-agent protocol"],
-  LLMs: ["llm", "large language models", "large language model"],
+  MCP: ["model context protocol", "Model Context Protocol (MCP)"],
+  "Google Antigravity": [
+    "antigravity",
+    "swarm orchestration",
+    "Google Antigravity (Swarm orchestration)",
+  ],
+  "Agent evaluation": ["agent evaluations", "agent evals", "agent eval"],
+  "Regression testing": ["offline regression tests", "regression tests"],
+  "Shadow evaluation": ["shadow testing", "shadow mode"],
+  "Prompt injection tests": ["prompt injection testing", "prompt injection"],
+  OHIF: ["OHIF Viewer", "OHIF Viewer v3"],
+  "AWS CodeBuild": ["CodeBuild"],
+  Llama: ["Llama 3"],
+  A2A: [
+    "Agent2Agent Protocol (A2A)",
+    "agent2agent",
+    "agent2agent protocol",
+    "agent-to-agent protocol",
+  ],
+  LLMs: [
+    "Large Language Models (LLMs)",
+    "llm",
+    "large language models",
+    "large language model",
+  ],
   "REST APIs": ["rest api", "restful api", "restful apis"],
   NLP: ["natural language processing"],
   RBAC: ["role-based access control"],
@@ -256,9 +284,23 @@ const aliases: Record<string, string[]> = {
   Go: ["golang"],
   AWS: ["amazon web services"],
 };
+// Keep résumé-only skills distinct from work examples. A keyword in the
+// skills section alone does not establish which employer used it.
+const canonical = new Map<string, string>();
+for (const skill of [
+  ...evidence.flatMap((e) => e.skills),
+  ...Object.keys(aliases),
+]) {
+  for (const name of [skill, ...(aliases[skill] ?? [])])
+    canonical.set(name.toLowerCase(), skill);
+}
+export const resumeSkills = ABOUT.techStack.flatMap(({ items }) =>
+  items.split(", ").map((name) => canonical.get(name.toLowerCase()) ?? name),
+);
 export const vocabulary = [
   ...new Set([
     ...evidence.flatMap((e) => e.skills),
+    ...resumeSkills,
     "Java",
     "Rust",
     "Go",
@@ -295,11 +337,40 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9+#]+/g, " ")
     .trim() +
   " ";
-export function matchRole(text: string) {
-  const input = norm(text);
-  const skills = vocabulary.filter((skill) =>
-    [skill, ...(aliases[skill] ?? [])].some((a) => input.includes(norm(a))),
+// Prefer the longest name at each position. "Next.js" alone should not
+// also count as "JS", nor "Claude Code" as a separate Claude requirement.
+const phrases = vocabulary
+  .flatMap((skill) =>
+    [skill, ...(aliases[skill] ?? [])].map((name) => ({
+      skill,
+      phrase: norm(name),
+    })),
+  )
+  .sort((a, b) => b.phrase.length - a.phrase.length);
+export function recognizeSkills(text: string) {
+  let input = norm(text);
+  const found = new Set<string>();
+  for (const { skill, phrase } of phrases) {
+    if (!input.includes(phrase)) continue;
+    found.add(skill);
+    input = input.replaceAll(phrase, " | ");
+  }
+  return vocabulary.filter((skill) => found.has(skill));
+}
+export function skillCoverage(skills: string[]) {
+  const demonstrated = skills.filter((skill) =>
+    evidence.some((e) => e.skills.includes(skill)),
   );
+  const listed = skills.filter(
+    (skill) => !demonstrated.includes(skill) && resumeSkills.includes(skill),
+  );
+  const gaps = skills.filter(
+    (skill) => !demonstrated.includes(skill) && !listed.includes(skill),
+  );
+  return { demonstrated, listed, gaps };
+}
+export function matchRole(text: string) {
+  const skills = recognizeSkills(text);
   const matches = evidence
     .map((item) => ({
       ...item,
@@ -307,11 +378,5 @@ export function matchRole(text: string) {
     }))
     .filter((e) => e.hits.length)
     .sort((a, b) => b.hits.length - a.hits.length);
-  return {
-    skills,
-    matches,
-    gaps: skills.filter(
-      (skill) => !matches.some((e) => e.hits.includes(skill)),
-    ),
-  };
+  return { skills, matches, ...skillCoverage(skills) };
 }

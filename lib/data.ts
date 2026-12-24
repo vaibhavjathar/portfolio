@@ -18,32 +18,39 @@ export const ABOUT = {
   ],
   techStack: [
     {
-      label: "AI systems",
+      label: "Languages & UI",
       items:
-        "LLMs, LangGraph, LangChain, Gemini, Model Context Protocol (MCP), Agent2Agent Protocol (A2A), multi-agent orchestration, tool calling, RAG",
+        "Python, SQL, TypeScript, JavaScript, C++, React, Next.js, Tailwind CSS, Streamlit, OHIF Viewer",
     },
     {
-      label: "Evaluation & security",
+      label: "Agentic AI",
       items:
-        "Agent evaluation, regression datasets, human approval, RBAC, tenant isolation, audit logging",
+        "LangGraph, LangChain, FastMCP, multi-agent orchestration, tool calling, human-in-the-loop, Model Context Protocol (MCP), Agent2Agent Protocol (A2A)",
     },
     {
-      label: "Backend & data",
+      label: "Agent Evaluation",
       items:
-        "Python, FastAPI, REST APIs, Pydantic, SQLAlchemy, PostgreSQL, Redis, RabbitMQ",
+        "Golden datasets, offline regression tests, shadow testing, prompt injection tests, guardrails",
     },
     {
-      label: "Machine learning",
+      label: "AI, ML & Retrieval",
       items:
-        "Deep Learning, NLP, PyTorch, OpenCV, scikit-learn, FAISS, computer vision, on-device inference",
+        "Large Language Models (LLMs), Claude, Gemini, Qwen, Groq, Ollama, RAG, FAISS, ChromaDB, Deep Learning, NLP, PyTorch, scikit-learn, OpenCV, NumPy, Pandas, DenseNet121, edge AI, DICOM, PACS",
     },
     {
-      label: "Interfaces",
-      items: "React, TypeScript, Next.js, Tailwind CSS, OHIF, DICOM",
+      label: "AI Coding Tools",
+      items:
+        "Codex, Claude Code, Google Antigravity (Swarm orchestration), OpenCode",
     },
     {
-      label: "Delivery & testing",
-      items: "Docker, Kubernetes, GitHub Actions, pytest, Playwright",
+      label: "Backend & Data",
+      items:
+        "FastAPI, REST APIs, asyncio, Pydantic, SQLAlchemy, Alembic, PostgreSQL, SQLite, Redis, RabbitMQ",
+    },
+    {
+      label: "DevOps & Security",
+      items:
+        "Docker, Kubernetes, Helm, Argo CD, nginx, AWS CodeBuild, Bitbucket Pipelines, GitHub Actions, RBAC, tenant isolation, audit logging, pytest, Playwright, mypy",
     },
   ],
 };
@@ -56,11 +63,11 @@ export const EXPERIENCE = [
     period: "June 2026 – Present",
     location: "Mumbai, Maharashtra (Hybrid)",
     bullets: [
-      "Designed and built a Gemini agent for multi-tenant enterprise software. Integrated tool calling with role-based access control, human approval for sensitive actions and audit logging.",
-      "Implemented distributed job orchestration with FastAPI and Kubernetes for 2 enterprise services. Gave operators a single interface to launch and monitor jobs across environments.",
-      "Created 250 agent evaluation cases across 10 categories for offline regression testing. Ran agents in shadow mode to compare their proposed actions with human decisions without changing live data.",
-      "Cut dashboard scoring API calls by 98% in Playwright tests through request batching and caching. Verified that scores matched the original implementation across all 58 test cycles.",
-      "Strengthened tenant isolation by aligning authorization checks across the UI and backend. Tested large batch workloads to tune resource allocation and validate deployment readiness.",
+      "Designed 250 agent evaluation cases across 10 categories for offline regression testing. Compared agent recommendations with human decisions in shadow mode without modifying live data.",
+      "Built a Gemini agent for multi-tenant applications with role-based access control for tool calls, human approval for sensitive changes and an audit trail for every action.",
+      "Developed a distributed job orchestrator from scratch with FastAPI and Kubernetes. Operators can launch and monitor jobs for 2 enterprise services across environments from a single interface.",
+      "Reduced dashboard scoring API calls by 98% through request batching and caching. Measured the reduction with Playwright and verified identical scores across all 58 test cycles.",
+      "Enforced tenant isolation with consistent authorization checks across the UI and backend. Used batch load tests to tune CPU and memory allocations before deployment.",
     ],
   },
   {
@@ -70,9 +77,9 @@ export const EXPERIENCE = [
     period: "May 2026 – June 2026",
     location: "Pune, Maharashtra (Remote)",
     bullets: [
-      "Developed a multi-agent clinical decision support system (CDSS). Specialist agents evaluated separate parts of a case, checked their findings and combined them into a single assessment for clinician review.",
-      "Integrated a PyTorch DenseNet121 model with FastAPI and React to flag 14 chest X-ray findings and prioritize studies by model confidence.",
-      "Extended OHIF Viewer to display draft reports alongside DICOM images. Llama generated structured drafts for triage, risk, assessment and planning. Clinicians could dictate edits and export a DICOM Structured Report.",
+      "Engineered a multi-agent clinical decision support system (CDSS) that assigned diagnostic tasks to specialist agents. Each agent verified its findings before the system combined them into one assessment for clinician review.",
+      "Served PyTorch DenseNet121 via FastAPI for multi-label chest X-ray triage across 14 thoracic pathologies.",
+      "Integrated Llama 3 into OHIF Viewer v3 so radiologists could review draft reports alongside DICOM images, dictate revisions and export the final report as a DICOM Structured Report.",
     ],
   },
   {
@@ -82,9 +89,8 @@ export const EXPERIENCE = [
     period: "June 2025 – July 2025",
     location: "Pune, Maharashtra (Remote)",
     bullets: [
-      "Automated preliminary life insurance quotes with a Firebase-backed calculator. Senior associates saved an estimated six hours a week on routine consultations.",
-      "Translated the quoting steps used by senior associates into calculator inputs and an initial policy estimate for prospective clients.",
-      "Built and deployed the firm’s first responsive website with Next.js and Tailwind CSS. Prospective clients could explore services and submit enquiries from a phone or desktop.",
+      "Launched the firm’s first responsive website with Next.js and Tailwind CSS. Inbound client inquiries rose an estimated 30%.",
+      "Automated life insurance quotes with Next.js and Firebase, saving senior associates an estimated 6+ hours per week.",
     ],
   },
 ];
@@ -138,6 +144,7 @@ export type Project = {
   demo?: string;
   thumbnail: string;
   featured?: boolean;
+  onResume?: boolean;
 };
 
 export const PROJECTS: Project[] = [
@@ -146,12 +153,14 @@ export const PROJECTS: Project[] = [
     title: "Enterprise AI Support Orchestrator",
     description:
       "Built a FastAPI service that turns support emails into policy-backed drafts. LangGraph saves the review state so a human can edit, approve or reject a reply after a restart.",
+    onResume: true,
     tags: [
       "Python",
       "FastAPI",
       "PostgreSQL",
       "LangGraph",
       "RAG",
+      "Qwen",
       "LLMs",
       "NLP",
       "REST APIs",
@@ -173,7 +182,9 @@ export const PROJECTS: Project[] = [
     title: "Drone Security Analyst",
     description:
       "Built an on-device video review pipeline with OpenCV, Swift and Apple Vision. Reviewers can trace observations to individual frames and inspect telemetry anomalies without sending footage to a cloud model.",
+    onResume: true,
     tags: [
+      "Qwen",
       "Python",
       "FastAPI",
       "OpenCV",

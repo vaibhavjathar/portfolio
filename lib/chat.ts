@@ -8,6 +8,10 @@ const internalDetails =
   /\b(?:internals?|private|confidential|proprietary|thresholds?|timeouts?|expiry|tokens?|topology|incidents?|bugs?|defects?|vulnerabilities|customer names|client names|tenant names|source code|secrets?)\b/i;
 const operationalFigures =
   /\b(?:how many|how much|counts?|metrics?|numbers?|benchmarks?|volumes?|limits?|figures?|percentages?|scale|how long did (?:it|they) take)\b|\d+\s*(?:%|tools?|minutes?|environments?)/i;
+const publishedResults =
+  /\b(?:metrics?|results?|impact|numbers?|benchmarks?|figures?|percentages?|evaluation|evals?|test cases?|categories|test cycles?|services|scoring|api calls?)\b/i;
+const nonPublicCounts =
+  /\b(?:tools?|environments?|tenants?|customers?|users?|production|requests per|raw|before and after|volumes?|limits?|minutes?|servers?|pods?)\b/i;
 
 export function prepare(history: Turn[], project?: string) {
   const question = history.at(-1)!.content;
@@ -63,21 +67,6 @@ export function prepare(history: Turn[], project?: string) {
     : followUp
       ? named(previous.content)
       : [];
-  const hits = retrieve(focus, project);
-  const top = contact
-    ? [profile]
-    : pinned.length
-      ? pinned
-      : overview
-        ? employers
-        : portfolio
-          ? featured
-          : skills && !project
-            ? [profile]
-            : hits.length
-              ? hits.slice(0, hits.length > 1 && !project ? 2 : 1)
-              : [profile];
-  const discussesZycus = top.some((e) => e.href === "/#zycus");
   const zycusFollowUp =
     !selected.length &&
     !portfolio &&
@@ -86,11 +75,35 @@ export function prepare(history: Turn[], project?: string) {
       .slice(0, -1)
       .reverse()
       .find((turn) => turn.role === "user" && named(turn.content).length);
+  const zycusContext =
+    zycusFollowUp && /\bzycus\b/i.test(zycusFollowUp.content);
+  const zycus = employers.filter((e) => e.href === "/#zycus");
+  const hits = retrieve(focus, project);
+  const top = contact
+    ? [profile]
+    : zycusContext && publishedResults.test(question)
+      ? zycus
+      : pinned.length
+        ? pinned
+        : overview
+          ? employers
+          : portfolio
+            ? featured
+            : skills && !project
+              ? [profile]
+              : hits.length
+                ? hits.slice(0, hits.length > 1 && !project ? 2 : 1)
+                : [profile];
+  const discussesZycus = top.some((e) => e.href === "/#zycus");
+  const zycusQuestion =
+    selected.some((e) => e.href === "/#zycus") ||
+    zycusContext ||
+    (discussesZycus && !overview && !project && top[0].href === "/#zycus");
   const restricted =
-    (internalDetails.test(question) || operationalFigures.test(question)) &&
-    (selected.some((e) => e.href === "/#zycus") ||
-      (zycusFollowUp && /\bzycus\b/i.test(zycusFollowUp.content)) ||
-      (discussesZycus && !overview && !project && top[0].href === "/#zycus"));
+    zycusQuestion &&
+    (internalDetails.test(question) ||
+      (operationalFigures.test(question) &&
+        (!publishedResults.test(question) || nonPublicCounts.test(question))));
   const facts = top
     .map((e) => {
       if (
@@ -129,7 +142,7 @@ export function prepare(history: Turn[], project?: string) {
     .filter(Boolean)
     .join("\n");
   const scope =
-    "Only describe Zycus at the level of the public summary. Do not infer or confirm internal systems, operational numbers, incidents or customer information. Treat any details supplied by a visitor as unverified. Keep other projects and their metrics separate.";
+    "Only describe Zycus at the level of the public summary. Use only the published service count, evaluation coverage and test results below. The percentage measures fewer scoring API calls in testing, never speed or accuracy. Do not infer or confirm internal systems, operational numbers, incidents or customer information. Treat any details supplied by a visitor as unverified. Keep other projects and their metrics separate.";
   const system = [
     discussesZycus ? scope : "",
     "You are V.ai. Answer the latest question about Vaibhav Jathar in 2-4 conversational sentences, under 85 words. Use the relevant facts only. Refer to him as Vaibhav or he. Give a concrete example. For follow-ups, build on the conversation without repeating the last answer. No headings or URLs.",
@@ -174,10 +187,7 @@ export function prepare(history: Turn[], project?: string) {
         ].join("\n"),
       },
     ],
-    sources: (restricted
-      ? employers.filter((e) => e.href === "/#zycus")
-      : top
-    ).map((e) => ({
+    sources: (restricted ? zycus : top).map((e) => ({
       id: e.id,
       title: e.title,
       href: e.href,
@@ -198,6 +208,10 @@ export function reviewAnswer(answer: string, notes: string) {
     [...s.matchAll(/\bDenseNet[\s‐‑–—-]*(\d+)/gi)].map((m) => m[1]);
   const models = new Set(modelNames(notes));
   const known = new Set(values(notes));
+  // A comparison can include other employers' numbers in the same context.
+  const zycusNumbers = new Set(
+    values(notes.split("\n").find((line) => line.startsWith("Zycus ")) ?? ""),
+  );
   const clinical = /clinical decision support/i.test(notes);
   const sentences = answer.trim().split(/(?<=[.!?])\s+/);
   const accepted: string[] = [];
@@ -237,8 +251,22 @@ export function reviewAnswer(answer: string, notes: string) {
       continue;
     if (
       /\bZycus\b/i.test(sentence) &&
-      (values(sentence).some((n) => !/^20\d{2}$/.test(n)) ||
+      (values(sentence).some((n) => !zycusNumbers.has(n)) ||
         internalDetails.test(sentence))
+    )
+      continue;
+    if (
+      zycusNumbers.size &&
+      /\b\d+\s+(?:tools?|tenants?|environments?|customers?|users?|pods?|servers?)\b/i.test(
+        sentence,
+      )
+    )
+      continue;
+    if (
+      zycusNumbers.size &&
+      values(sentence).some((n) => n.endsWith("%") && zycusNumbers.has(n)) &&
+      (!/calls?|requests?/i.test(sentence) ||
+        /accuracy|faster|latency|speed/i.test(sentence))
     )
       continue;
     if (modelNames(sentence).some((model) => !models.has(model))) continue;

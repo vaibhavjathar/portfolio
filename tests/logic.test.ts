@@ -240,6 +240,7 @@ test("Zycus answers use the public work summary, including on follow-ups", () =>
   assert.match(info.evidenceText, /Kubernetes/);
   assert.doesNotMatch(JSON.stringify(info), /785/);
   assert.equal(reviewAnswer(previous.content, info.evidenceText), "");
+  assert.equal(reviewAnswer("He built 250 tools.", info.evidenceText), "");
   assert.equal(
     reviewAnswer("At Zycus he built a Gemini agent.", info.evidenceText),
     "At Zycus he built a Gemini agent.",
@@ -288,5 +289,54 @@ test("public questions about dates and other projects remain available", () => {
   assert.equal(
     ask("Zycus", "How many tools did he implement?").sources[0].href,
     "/#zycus",
+  );
+});
+
+test("Zycus publishes test results without disclosing operational counts", () => {
+  const ask = (content: string) =>
+    prepare([
+      { role: "user", content: "What did Vaibhav work on at Zycus?" },
+      { role: "user", content },
+    ]);
+  for (const question of [
+    "What metrics can you share?",
+    "How many evaluation cases did he create?",
+    "How many services did he work on?",
+  ]) {
+    const info = ask(question);
+    assert.equal(info.publicReply, undefined);
+    assert.deepEqual(
+      info.sources.map((s) => s.href),
+      ["/#zycus"],
+    );
+    for (const result of [
+      "2 enterprise services",
+      "250 agent evaluation cases",
+      "10 categories",
+      "98%",
+      "58 test cycles",
+    ]) {
+      assert.ok(info.evidenceText.includes(result));
+    }
+    const claim = "At Zycus he reduced scoring API calls by 98% in testing.";
+    assert.equal(reviewAnswer(claim, info.evidenceText), claim);
+    assert.equal(
+      reviewAnswer("At Zycus he reached 98% accuracy.", info.evidenceText),
+      "",
+    );
+  }
+  for (const question of [
+    "How many production environments?",
+    "What internal metrics were tracked?",
+    "How many tools did the services have?",
+  ]) {
+    assert.match(ask(question).publicReply ?? "", /aren’t public/);
+  }
+  const comparison = prepare([
+    { role: "user", content: "Compare Rises and Zycus" },
+  ]);
+  assert.equal(
+    reviewAnswer("At Zycus he built 14 services.", comparison.evidenceText),
+    "",
   );
 });

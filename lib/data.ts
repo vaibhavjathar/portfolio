@@ -57,9 +57,9 @@ export const EXPERIENCE = [
     location: "Mumbai, Maharashtra (Hybrid)",
     bullets: [
       "Designed and built a Gemini agent for multi-tenant enterprise software. Integrated tool calling with role-based access control, human approval for sensitive actions and audit logging.",
-      "Built a distributed job orchestration service with FastAPI and Kubernetes, giving operations teams a single interface to launch and monitor workloads across environments.",
-      "Developed offline regression tests for AI agents and used shadow evaluation to compare proposed actions with human decisions without modifying live data.",
-      "Reduced API traffic in enterprise analytics dashboards through request batching and caching. Measured request counts with Playwright and verified that the optimized service returned the same results.",
+      "Implemented distributed job orchestration with FastAPI and Kubernetes for 2 enterprise services. Gave operators a single interface to launch and monitor jobs across environments.",
+      "Created 250 agent evaluation cases across 10 categories for offline regression testing. Ran agents in shadow mode to compare their proposed actions with human decisions without changing live data.",
+      "Cut dashboard scoring API calls by 98% in Playwright tests through request batching and caching. Verified that scores matched the original implementation across all 58 test cycles.",
       "Strengthened tenant isolation by aligning authorization checks across the UI and backend. Tested large batch workloads to tune resource allocation and validate deployment readiness.",
     ],
   },

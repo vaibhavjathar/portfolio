@@ -108,8 +108,8 @@ export default function Lab({ id }: { id: string }) {
         </>
       )}
       <p className="muted">
-        This runs the selected calculation locally.{" "}
-        {id !== "drone-security" && "The full Python workflow is linked below."}
+        This runs the selected calculation locally. The full Python workflow is
+        linked below.
       </p>
     </section>
   );

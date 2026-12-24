@@ -32,7 +32,12 @@ export function prepare(history: Turn[], project?: string) {
       "drone-security": ["drone", "telemetry"],
     };
     return evidence.filter((e) =>
-      [e.title.split(" ")[0].toLowerCase(), ...(aliases[e.id] ?? [])].some(
+      [
+        e.id === "email-agent"
+          ? e.title.toLowerCase()
+          : e.title.split(" ")[0].toLowerCase(),
+        ...(aliases[e.id] ?? []),
+      ].some(
         (word) =>
           word.length > 2 &&
           (" " + words.join(" ") + " ").includes(" " + word + " "),

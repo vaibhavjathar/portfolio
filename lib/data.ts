@@ -20,7 +20,7 @@ export const ABOUT = {
     {
       label: "AI systems",
       items:
-        "LangGraph, LangChain, Gemini, MCP, A2A, multi-agent orchestration, tool calling, RAG",
+        "LLMs, LangGraph, LangChain, Gemini, Model Context Protocol (MCP), Agent2Agent Protocol (A2A), multi-agent orchestration, tool calling, RAG",
     },
     {
       label: "Evaluation & security",
@@ -30,12 +30,12 @@ export const ABOUT = {
     {
       label: "Backend & data",
       items:
-        "Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Redis, RabbitMQ",
+        "Python, FastAPI, REST APIs, Pydantic, SQLAlchemy, PostgreSQL, Redis, RabbitMQ",
     },
     {
       label: "Machine learning",
       items:
-        "PyTorch, OpenCV, scikit-learn, FAISS, computer vision, on-device inference",
+        "Deep Learning, NLP, PyTorch, OpenCV, scikit-learn, FAISS, computer vision, on-device inference",
     },
     {
       label: "Interfaces",
@@ -143,7 +143,7 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     id: "email-agent",
-    title: "AI Support Orchestrator",
+    title: "Enterprise AI Support Orchestrator",
     description:
       "Built a FastAPI service that turns support emails into policy-backed drafts. LangGraph saves the review state so a human can edit, approve or reject a reply after a restart.",
     tags: [
@@ -152,6 +152,9 @@ export const PROJECTS: Project[] = [
       "PostgreSQL",
       "LangGraph",
       "RAG",
+      "LLMs",
+      "NLP",
+      "REST APIs",
       "RabbitMQ",
       "Redis",
       "Kubernetes",
@@ -180,7 +183,7 @@ export const PROJECTS: Project[] = [
       "SQLite",
       "Streamlit",
     ],
-    github: "",
+    github: OWNER.github + "/drone-security-analyst",
     thumbnail: "drone",
     featured: true,
   },

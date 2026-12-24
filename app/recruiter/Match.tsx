@@ -1,5 +1,6 @@
 "use client";
 import Enquiry from "./Enquiry";
+import { PROJECTS } from "@/lib/data";
 import { Fragment, useState } from "react";
 import { matchRole, source, studies, evidence } from "@/lib/evidence";
 export default function Match() {
@@ -95,6 +96,8 @@ export default function Match() {
           <div className="work-grid">
             {items.map((item) => {
               const study = studies[item.id];
+              const repo =
+                study && PROJECTS.find((p) => p.id === item.id)?.github;
               const shown =
                 kind === "Matches" ? item.hits : item.hits.slice(0, 5);
               const extra = item.hits.slice(shown.length);
@@ -114,6 +117,16 @@ export default function Match() {
                       </a>
                     </h3>
                     <div className="row">
+                      {repo && (
+                        <a
+                          href={repo}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`GitHub repository for ${item.title}`}
+                        >
+                          GitHub ↗
+                        </a>
+                      )}
                       {shown.map((s) => (
                         <mark key={s}>{s}</mark>
                       ))}

@@ -20,7 +20,9 @@ test("home and mobile recruiter path keep role text local", async ({
   await expect(
     page.getByText("4 of 5 recognized", { exact: false }),
   ).toBeVisible();
-  await expect(page.locator("article").first()).toContainText("AI Support");
+  await expect(page.locator("article").first()).toContainText(
+    "Enterprise AI Support Orchestrator",
+  );
   await expect(page.getByText("Kafka", { exact: true })).toBeVisible();
   await expect(page.locator(".ask")).toBeHidden();
   await page.screenshot({ path: "checks/mobile.png" });
@@ -60,10 +62,18 @@ test("case studies run each calculation, diagram and article", async ({
     if (id === "iot-predictor") await page.getByText("Load classifier").click();
     await expect(page.locator("output")).toContainText(expected);
     if (id === "drone-security") {
-      await expect(page.getByText("Private repository")).toBeVisible();
-      await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
+      await expect(
+        page.getByRole("link", { name: /^GitHub/ }).first(),
+      ).toHaveAttribute(
+        "href",
+        "https://github.com/vaibhavjathar/drone-security-analyst",
+      );
+      await expect(page.locator('main a[href*="/blob/"]')).toHaveCount(5);
     }
     if (id === "email-agent") {
+      await expect(page.locator("h1")).toHaveText(
+        "Enterprise AI Support Orchestrator",
+      );
       await page.getByLabel("Test input").fill("$100 in 15 days");
       await expect(page.locator("output")).toContainText("match");
     }
@@ -113,7 +123,11 @@ test("API validation and graceful keyless mode", async ({ request }) => {
   ).toBe(503);
   expect((await request.get("/api/analytics")).status()).toBe(401);
   const stats = await (await request.get("/api/stats")).json();
-  expect(stats.projects).toHaveLength(2);
+  expect(stats.projects.map((p: { id: string }) => p.id)).toEqual([
+    "email-agent",
+    "drone-security",
+    "iot-predictor",
+  ]);
   expect(await (await request.get("/sitemap.xml")).text()).toContain(
     "projects/drone-security",
   );

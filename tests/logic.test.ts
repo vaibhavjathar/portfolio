@@ -138,7 +138,7 @@ test("discard repeated generations and operations absent from project evidence",
     "email-agent",
   );
   const fact =
-    "In AI Support Orchestrator, the delivery key is used to get a unique job ID.";
+    "In Enterprise AI Support Orchestrator, the delivery key is used to get a unique job ID.";
   assert.equal(
     reviewAnswer(
       fact +
@@ -351,4 +351,30 @@ test("Zycus publishes test results without disclosing operational counts", () =>
     reviewAnswer("At Zycus he built 14 services.", comparison.evidenceText),
     "",
   );
+});
+
+test("recruiter and chat recognize full project names and expanded AI skills", () => {
+  const full = "Enterprise AI Support Orchestrator";
+  assert.equal(
+    prepare([{ role: "user", content: full }]).sources[0].title,
+    full,
+  );
+  assert.equal(
+    prepare([
+      { role: "user", content: "What enterprise work did he do at Zycus?" },
+    ]).sources[0].title,
+    "Zycus",
+  );
+  const result = matchRole(
+    "Large language models, Natural language processing, Deep Learning, REST APIs, Model Context Protocol, Agent2Agent Protocol",
+  );
+  assert.deepEqual(result.skills.sort(), [
+    "A2A",
+    "Deep Learning",
+    "LLMs",
+    "MCP",
+    "NLP",
+    "REST APIs",
+  ]);
+  assert.deepEqual(result.gaps, []);
 });

@@ -11,7 +11,7 @@ export const studies: Record<
   }
 > = {
   "email-agent": {
-    revision: "404513dc1428356628e33ea28c064361c2c8282d",
+    revision: "2f6548d590dafc5b68662f96dad12514fa0cb77a",
     files: [
       "src/db/jobs.py",
       "deploy/workspace.yaml",
@@ -43,8 +43,14 @@ export const studies: Record<
       "A retry can repeat inference. Deduplicating intake protects the job record, but an external delivery service would need its own idempotency key.",
   },
   "drone-security": {
-    revision: "",
-    files: [],
+    revision: "da92045dcb4d4dc4214fbca03012259699f34372",
+    files: [
+      "src/live_review.py",
+      "vision.swift",
+      "src/telemetry.py",
+      "src/fleet.py",
+      "tests/test_fleet_recovery.py",
+    ],
     measure:
       "On a 1,501-reading fixture, restoring from a checkpoint replayed 501 rows. That includes a window of prior samples for display and anomaly context.",
     stages: [
@@ -120,6 +126,10 @@ const workSkills = [
     "Shadow evaluation",
     "Regression testing",
     "Multi-tenant SaaS",
+    "MCP",
+    "A2A",
+    "LLMs",
+    "REST APIs",
     "Human-in-the-loop",
   ],
   [
@@ -135,6 +145,7 @@ const workSkills = [
     "Llama",
     "Groq",
     "Computer Vision",
+    "Deep Learning",
   ],
   ["Next.js", "Tailwind CSS", "Firebase"],
 ];
@@ -236,6 +247,9 @@ const aliases: Record<string, string[]> = {
   "Argo CD": ["argocd"],
   RAG: ["retrieval augmented generation", "retrieval-augmented generation"],
   MCP: ["fastmcp", "model context protocol"],
+  A2A: ["agent2agent", "agent2agent protocol", "agent-to-agent protocol"],
+  LLMs: ["llm", "large language models", "large language model"],
+  "REST APIs": ["rest api", "restful api", "restful apis"],
   NLP: ["natural language processing"],
   RBAC: ["role-based access control"],
   "C++": ["cpp"],
